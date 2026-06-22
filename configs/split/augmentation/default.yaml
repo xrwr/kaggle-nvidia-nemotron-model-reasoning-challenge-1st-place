@@ -1,0 +1,3 @@
+name: default
+train_extra_problem_files: {}
+shuffle_seed: ${seed}

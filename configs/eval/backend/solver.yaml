@@ -1,0 +1,7 @@
+_target_: nvidia_nemotron_model_reasoning_challenge.eval.SolverBackendConfig
+kind: solver
+solver_key: rule_dispatch
+dispatch_solver_keys: {}
+n_jobs: -1
+exhaustive_rule_scan: true
+numeric24_priority_profile: ${numeric24_priority_profile.name}

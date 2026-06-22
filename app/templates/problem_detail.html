@@ -1,0 +1,506 @@
+<style>
+    .detail-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #e0e0e0;
+        gap: 12px;
+    }
+
+    .problem-info { font-size: 16px; font-weight: 600; color: #333; }
+
+    .category-badge,
+    .status-badge {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 600;
+        margin-left: 8px;
+    }
+
+    .badge-bit { background: #0074D9; color: #fff; }
+    .badge-gravity { background: #FF4136; color: #fff; }
+    .badge-unit { background: #2ECC40; color: #000; }
+    .badge-cipher { background: #FFDC00; color: #000; }
+    .badge-numeral { background: #FF851B; color: #000; }
+    .badge-symbol { background: #00CED1; color: #000; }
+    .badge-other { background: #bdc3c7; color: #333; }
+    .badge-subtype-numeric-guess { background: #dbeafe; color: #1d4ed8; }
+    .badge-subtype-numeric-deduce { background: #bfdbfe; color: #1e40af; }
+    .badge-subtype-pure_symbol-guess { background: #fce7f3; color: #9d174d; }
+    .badge-subtype-pure_symbol-deduce { background: #fbcfe8; color: #831843; }
+
+    .status-solved { background: #2ecc71; color: #fff; }
+    .status-partially_solved { background: #f1c40f; color: #000; }
+    .status-unsolved { background: #ecf0f1; color: #666; }
+    .status-both_correct { background: #2ecc71; color: #fff; }
+    .status-target_only_correct { background: #3498db; color: #fff; }
+    .status-baseline_only_correct { background: #e74c3c; color: #fff; }
+    .status-both_wrong { background: #ecf0f1; color: #666; }
+    .status-correct { background: #dcfce7; color: #166534; }
+    .status-incorrect { background: #fee2e2; color: #991b1b; }
+    .status-missing { background: #f3f4f6; color: #6b7280; }
+    .status-not_applicable { background: #e0f2fe; color: #0c4a6e; }
+
+    .detail-nav { font-size: 13px; color: #666; }
+
+    .prompt-section,
+    .answer-section,
+    .prediction-section {
+        background: #f8fafc;
+        border: 1px solid #e0e0e0;
+        border-radius: 6px;
+        padding: 16px;
+        margin-bottom: 16px;
+    }
+
+    .prompt-full,
+    .raw-output {
+        font-family: "SF Mono", Monaco, "Courier New", monospace;
+        font-size: 14px;
+        line-height: 1.65;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        color: #333;
+    }
+
+    .answer-row {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .answer-label {
+        font-size: 13px;
+        color: #666;
+        text-transform: uppercase;
+        font-weight: 600;
+    }
+
+    .answer-display {
+        display: inline-block;
+        padding: 8px 16px;
+        border-radius: 4px;
+        background: #ecfdf5;
+        font-family: monospace;
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    .prediction-section h3 {
+        font-size: 13px;
+        color: #666;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 12px;
+    }
+
+    .prediction-list {
+        display: grid;
+        gap: 12px;
+    }
+
+    .prediction-card {
+        border: 1px solid #d7dee8;
+        border-radius: 8px;
+        background: #ffffff;
+        overflow: hidden;
+    }
+
+    .prediction-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border-bottom: 1px solid #e5e7eb;
+        background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+    }
+
+    .prediction-solver {
+        font-size: 14px;
+        font-weight: 700;
+        color: #1f2937;
+        word-break: break-word;
+    }
+
+    .prediction-card-body {
+        display: grid;
+        gap: 12px;
+        padding: 14px;
+    }
+
+    .prediction-meta {
+        min-width: 0;
+    }
+
+    .prediction-meta-label {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #64748b;
+        margin-bottom: 6px;
+    }
+
+    .prediction-value,
+    .raw-output {
+        font-family: "SF Mono", Monaco, "Courier New", monospace;
+        font-size: 13px;
+        line-height: 1.65;
+        white-space: pre-wrap;
+        word-break: break-word;
+        color: #111827;
+    }
+
+    .prediction-value {
+        display: block;
+        padding: 10px 12px;
+        border-radius: 6px;
+        border: 1px solid #cbd5e1;
+        background: #f8fafc;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .raw-output-block {
+        min-width: 0;
+    }
+
+    .raw-output {
+        border: 1px solid #dbe4ee;
+        border-radius: 6px;
+        background: #f8fafc;
+        padding: 12px;
+    }
+
+    .logprob-block {
+        display: grid;
+        gap: 10px;
+        min-width: 0;
+    }
+
+    .logprob-summary {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .logprob-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 10px;
+        border-radius: 6px;
+        border: 1px solid #dbe4ee;
+        background: #f8fafc;
+        color: #334155;
+        font-family: "SF Mono", Monaco, "Courier New", monospace;
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+    .logprob-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+    }
+
+    .logprob-table th,
+    .logprob-table td {
+        padding: 6px 8px;
+        border-bottom: 1px solid #e5e7eb;
+        text-align: left;
+        vertical-align: top;
+    }
+
+    .logprob-table th {
+        color: #64748b;
+        font-size: 11px;
+        text-transform: uppercase;
+        font-weight: 700;
+    }
+
+    .logprob-token {
+        display: inline;
+        padding: 0 1px;
+        border-radius: 3px;
+        background: var(--logprob-bg);
+        color: var(--logprob-text);
+        box-shadow: var(--logprob-outline);
+        font-family: "SF Mono", Monaco, "Courier New", monospace;
+        font-size: 13px;
+        line-height: 1.45;
+        white-space: pre-wrap;
+        word-break: break-word;
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+    }
+
+    .logprob-token.prompt {
+        opacity: 0.85;
+    }
+
+    .muted { color: #888; }
+
+    .copyable-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 8px;
+    }
+
+    .copy-button {
+        flex: 0 0 auto;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        background: #ffffff;
+        color: #334155;
+        padding: 5px 9px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .copy-button:hover {
+        background: #f8fafc;
+    }
+
+    .copy-button.copied {
+        border-color: #86efac;
+        background: #ecfdf5;
+        color: #166534;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        .detail-header,
+        .prediction-card-header,
+        .logprob-table th,
+        .logprob-table td {
+            border-color: #334155;
+        }
+
+        .problem-info,
+        .prompt-full,
+        .raw-output,
+        .prediction-solver,
+        .prediction-value {
+            color: #f8fafc;
+        }
+
+        .detail-nav,
+        .answer-label,
+        .prediction-section h3,
+        .prediction-meta-label,
+        .logprob-table th,
+        .muted {
+            color: #94a3b8;
+        }
+
+        .prompt-section,
+        .answer-section,
+        .prediction-section,
+        .prediction-value,
+        .raw-output,
+        .logprob-pill {
+            background: #1f2937;
+            border-color: #334155;
+            color: #f8fafc;
+        }
+
+        .prediction-card {
+            background: #111827;
+            border-color: #334155;
+        }
+
+        .prediction-card-header {
+            background: #1f2937;
+        }
+
+        .copy-button {
+            background: #111827;
+            border-color: #475569;
+            color: #e5e7eb;
+        }
+
+        .copy-button:hover {
+            background: #1f2937;
+        }
+
+        .copy-button.copied,
+        .answer-display,
+        .status-correct {
+            background: #052e1a;
+            border-color: #15803d;
+            color: #bbf7d0;
+        }
+
+        .status-incorrect {
+            background: #450a0a;
+            color: #fecaca;
+        }
+
+        .logprob-token {
+            background: var(--logprob-bg-dark);
+            color: var(--logprob-text-dark);
+            box-shadow: var(--logprob-outline-dark);
+        }
+    }
+
+    @media (max-width: 600px) {
+        .detail-header,
+        .prediction-card-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .problem-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            font-size: 15px;
+        }
+
+        .category-badge,
+        .status-badge {
+            margin-left: 0;
+        }
+
+        .prompt-section,
+        .answer-section,
+        .prediction-section,
+        .prediction-card-body {
+            padding: 12px;
+        }
+
+        .prompt-full,
+        .raw-output,
+        .prediction-value,
+        .logprob-token {
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .logprob-table {
+            display: block;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+    }
+</style>
+
+{% if detail %}
+<div class="detail-header">
+    <div class="problem-info">
+        Problem {{ detail.id }}
+        <span class="category-badge {{ detail.badge_class }}">{{ detail.puzzle_label }}</span>
+        {% if detail.puzzle_subtype_label %}
+        <span class="category-badge {{ detail.puzzle_subtype_badge_class }}">{{ detail.puzzle_subtype_label }}</span>
+        {% endif %}
+        <span class="status-badge status-{{ detail.problem_status }}">{{ detail.problem_status_label }}</span>
+    </div>
+    <div class="detail-nav">
+        {% if detail.mode == "compare" %}
+        {{ detail.num_solvers_correct }} / {{ detail.total_solvers }} selected runs correct
+        {% else %}
+        {{ detail.num_solvers_correct }} / {{ detail.total_solvers }} applicable solvers correct
+        {% endif %}
+    </div>
+</div>
+
+<div class="prompt-section">
+    <div class="copyable-header">
+        <div class="prediction-meta-label">Prompt</div>
+        <button type="button" class="copy-button" data-copy-target="problem-prompt-copy" data-copy-label="Problem Prompt">Copy</button>
+    </div>
+    <div id="problem-prompt-copy" class="prompt-full">{{ detail.prompt }}</div>
+</div>
+
+<div class="answer-section">
+    <div class="answer-row">
+        <div class="answer-label">Answer</div>
+        <div class="answer-display">{{ detail.answer or "Undefined" }}</div>
+    </div>
+</div>
+
+<div class="prediction-section">
+    <h3>{% if detail.mode == "compare" %}Experiments{% else %}Predictions{% endif %}</h3>
+    {% if detail.solver_details %}
+    <div class="prediction-list">
+        {% for row in detail.solver_details %}
+        <article class="prediction-card">
+            <div class="prediction-card-header">
+                <div class="prediction-solver">{{ row.solver }}</div>
+                <span class="status-badge status-{{ row.status }}">{{ row.status_label }}</span>
+            </div>
+            <div class="prediction-card-body">
+                <div class="prediction-meta">
+                    <div class="copyable-header">
+                        <div class="prediction-meta-label">Prediction</div>
+                        <button type="button" class="copy-button" data-copy-target="prediction-{{ loop.index0 }}-copy" data-copy-label="Prediction">Copy</button>
+                    </div>
+                    <div id="prediction-{{ loop.index0 }}-copy" class="prediction-value">{{ row.prediction or "-" }}</div>
+                </div>
+                {% if row.logprob_trace %}
+                <div class="logprob-block">
+                    <div class="prediction-meta-label">Logprob Trace</div>
+                    <div class="logprob-summary">
+                        <div class="logprob-pill">Tokens {{ row.logprob_trace.completion_token_count }}</div>
+                        <div class="logprob-pill">Avg Logprob {{ row.logprob_trace.completion_avg_logprob_label }}</div>
+                        <div class="logprob-pill">Min Logprob {{ row.logprob_trace.completion_min_logprob_label }}</div>
+                    </div>
+                    {% if row.logprob_trace.worst_tokens %}
+                    <div>
+                        <div class="prediction-meta-label">Worst Tokens</div>
+                        <table class="logprob-table">
+                            <thead>
+                                <tr>
+                                    <th>Index</th>
+                                    <th>Token</th>
+                                    <th>Logprob</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for token in row.logprob_trace.worst_tokens %}
+                                <tr>
+                                    <td>{{ token.token_index }}</td>
+                                    <td><span class="logprob-token {{ token.segment }}" style="{{ token.style }}">{{ token.text }}</span></td>
+                                    <td>{{ token.logprob_label }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+                {% if row.raw_output %}
+                <div class="raw-output-block">
+                    <div class="copyable-header">
+                        <div class="prediction-meta-label">Raw Output</div>
+                        <button type="button" class="copy-button" data-copy-target="raw-output-{{ loop.index0 }}-copy" data-copy-label="Raw Output">Copy</button>
+                    </div>
+                    {% if row.logprob_trace and row.logprob_trace.tokens %}
+                    <div id="raw-output-{{ loop.index0 }}-copy" class="raw-output">{% for token in row.logprob_trace.tokens -%}<span class="logprob-token {{ token.segment }}" style="{{ token.style }}">{{ token.text }}</span>{%- endfor %}</div>
+                    {% else %}
+                    <div id="raw-output-{{ loop.index0 }}-copy" class="raw-output">{{ row.raw_output }}</div>
+                    {% endif %}
+                </div>
+                {% else %}
+                <div class="muted">Raw Output: none</div>
+                {% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="muted">No solver results are available for this problem.</div>
+    {% endif %}
+</div>
+{% else %}
+<div class="muted">Select a problem to show details here.</div>
+{% endif %}

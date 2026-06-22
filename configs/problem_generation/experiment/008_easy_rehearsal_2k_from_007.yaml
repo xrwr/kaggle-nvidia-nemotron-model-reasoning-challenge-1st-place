@@ -1,0 +1,29 @@
+# @package _global_
+defaults:
+  - /problem_type@problem_types.unit_conversion: unit_conversion
+  - /problem_type@problem_types.physics_gravity: physics_gravity
+  - /problem_type@problem_types.numeral_system: numeral_system
+
+name: 008_easy_rehearsal_2k_from_007
+output_dir: outputs/problem_generation/${name}
+dataset_dir: data/problem_generation/${name}
+problem_type_order:
+  - unit_conversion
+  - physics_gravity
+  - numeral_system
+problem_types:
+  unit_conversion:
+    prior_path: outputs/problem_analysis/004_easy_rehearsal_stats/unit_conversion/record_stats.csv
+    train_source_file: data/nvidia-nemotron-model-reasoning-challenge/train.csv
+    generate_count: 2000
+    random_seed: 801
+  physics_gravity:
+    prior_path: outputs/problem_analysis/004_easy_rehearsal_stats/physics_gravity/record_stats.csv
+    train_source_file: data/nvidia-nemotron-model-reasoning-challenge/train.csv
+    generate_count: 2000
+    random_seed: 802
+  numeral_system:
+    prior_path: outputs/problem_analysis/004_easy_rehearsal_stats/numeral_system/record_stats.csv
+    train_source_file: data/nvidia-nemotron-model-reasoning-challenge/train.csv
+    generate_count: 2000
+    random_seed: 803

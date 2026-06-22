@@ -1,0 +1,29 @@
+# @package experiment
+# 目的: 019 の easy 3 family synthetic source へ sft/100 と同じ Nemotron trace を付与する。
+
+name: 083_easy_rehearsal_trace_30k_from_019
+problem_file: data/problem_generation/019_synthetic_non_text_sources_from_006_008
+source_split_dir: null
+template_name: easy_rehearsal_trace_30k_from_019_en_v1
+reasoning_mode: none
+n_jobs: 16
+problem_type_order:
+  - unit_conversion
+  - physics_gravity
+  - numeral_system
+problem_types:
+  unit_conversion:
+    _target_: nvidia_nemotron_model_reasoning_challenge.generate.easy_reasoning.ProblemTypeConfig
+    problem_type: unit_conversion
+    template_path: configs/generate/templates/unit_conversion/easy_reasoning_en_v1.j2
+    reasoning_mode: structured
+  physics_gravity:
+    _target_: nvidia_nemotron_model_reasoning_challenge.generate.easy_reasoning.ProblemTypeConfig
+    problem_type: physics_gravity
+    template_path: configs/generate/templates/physics_gravity/easy_reasoning_en_v1.j2
+    reasoning_mode: structured
+  numeral_system:
+    _target_: nvidia_nemotron_model_reasoning_challenge.generate.easy_reasoning.ProblemTypeConfig
+    problem_type: numeral_system
+    template_path: configs/generate/templates/numeral_system/easy_reasoning_en_v1.j2
+    reasoning_mode: structured

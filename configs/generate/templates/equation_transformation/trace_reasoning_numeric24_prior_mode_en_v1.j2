@@ -1,0 +1,145 @@
+We solve this prompt with the numeric 24-rule solver.
+
+This prompt contains the operators: {{ operators_in_prompt | join(', ') }}.
+First, for each operator, we test the 24 canonical rules and keep only the rules that are compatible with all visible examples.
+Then we split operators into two groups:
+- locally resolved operators: exactly one compatible rule remains
+- unresolved operators: two or more compatible rules remain
+
+The hidden mode must be either `normal + join` or `flip + join`.
+We first use the resolved operators to filter infeasible modes.
+Then, for each unresolved operator, we reduce its compatible rules to one representative per semantic group inside each mode.
+The representative is the rule with the smallest adjusted priority in that semantic group after mode filtering.
+Finally, we compare the best feasible mode winners.
+
+Examples:
+{% for example in examples %}
+  {{ example.expression }} = {{ example.output }}
+{% endfor %}
+
+The inputs are {{ inputs | join(', ') }}.
+
+The outputs are {{ example_outputs | join(', ') }}.
+{{ output_token_note }}
+
+Looking at the question:
+{{ query_expression }} -> {{ query_operator }}
+{% if query_operator_in_examples %}
+The question operator is found in the examples.
+{% else %}
+The question operator is not found in the examples.
+It will still be included in the global solve if needed.
+{% endif %}
+
+{% for section in operator_sections %}
+Looking at operator `{{ section.operator }}`{% if section.has_examples %} [{{ section.example_summary }}]{% else %} [no example rows]{% endif %}:
+Trying the 24 canonical rules in priority order:
+{% for trial in section.rule_trials %}
+  - {{ trial.text }}
+{% endfor %}
+Compatible rules for `{{ section.operator }}`:
+{% for candidate in section.compatible_candidates %}
+  - {{ candidate.text }}
+{% endfor %}
+
+{% endfor %}
+The operators split as follows.
+
+locally resolved operators:
+{% if resolved_sections %}
+{% for section in resolved_sections %}
+- `{{ section.operator }}` -> {{ section.selected_candidate.rule_name }} [{{ section.selected_candidate.raw_priority }}] ({{ section.selected_candidate.semantic_group }})
+{% endfor %}
+{% else %}
+- none
+{% endif %}
+
+unresolved:
+{% if unresolved_sections %}
+{% for section in unresolved_sections %}
+- `{{ section.operator }}`
+{% for candidate in section.compatible_candidates %}
+  - {{ candidate.rule_name }} [raw={{ candidate.raw_priority }}, offset={{ candidate.prior_offset }}, adjusted={{ candidate.adjusted_priority }}] ({{ candidate.semantic_group }})
+{% endfor %}
+  representatives across all compatible rules:
+{% for group in section.group_representatives %}
+  - {{ group.semantic_group }} -> {{ group.representative_rule_name }} [raw={{ group.raw_priority }}, offset={{ group.prior_offset }}, adjusted={{ group.adjusted_priority }}]
+{% endfor %}
+{% endfor %}
+{% else %}
+- none
+{% endif %}
+
+{% for mode in legacy_mode_candidates %}
+Checking mode `{{ mode.mode_text }}`:
+{% if mode.is_feasible %}
+This mode is feasible.
+Resolved operators already fixed in this mode:
+{% for line in mode.resolved_summary_lines %}
+- {{ line }}
+{% endfor %}
+Used non-join semantic groups from resolved operators:
+{% if mode.resolved_used_non_join_groups %}
+- {{ mode.resolved_used_non_join_groups | join(', ') }}
+{% else %}
+- none
+{% endif %}
+
+{% if mode.unresolved_group_options %}
+For each unresolved operator, keep only the best representative in each semantic group.
+{% for option in mode.unresolved_group_options %}
+Operator `{{ option.operator }}`:
+{% for group in option.groups %}
+- {{ group.semantic_group }} -> {{ group.representative_rule_name }} [raw={{ group.raw_priority }}, offset={{ group.prior_offset }}, adjusted={{ group.adjusted_priority }}]
+{% endfor %}
+{% endfor %}
+
+Valid unresolved group assignments in this mode:
+{% for assignment in mode.valid_group_assignments %}
+- {{ assignment.assignment_label }}: {{ assignment.assignment_text }}
+  - unresolved adjusted priority sum = {{ assignment.unresolved_adjusted_priority_sum }}
+  - full raw total priority rank = {{ assignment.full_raw_total_priority_rank }}
+  - full prompt-order rank vector = {{ assignment.full_prompt_order_rank_vector }}
+  - full rule-name vector = {{ assignment.full_rule_name_vector }}
+{% endfor %}
+
+Best assignment in mode `{{ mode.mode_text }}`:
+- {{ mode.winner_assignment_text }}
+- unresolved adjusted priority sum = {{ mode.winner_unresolved_adjusted_priority_sum }}
+- full raw total priority rank = {{ mode.winner_full_raw_total_priority_rank }}
+- full prompt-order rank vector = {{ mode.winner_full_prompt_order_rank_vector }}
+- full rule-name vector = {{ mode.winner_full_rule_name_vector }}
+{% else %}
+There are no unresolved operators, so the resolved operators already determine the full assignment.
+{% endif %}
+
+{% else %}
+This mode is infeasible.
+Reasons:
+{% for line in mode.rejection_reason_lines %}
+- {{ line }}
+{% endfor %}
+{% endif %}
+
+{% endfor %}
+Compare the winners of all feasible modes.
+Select the lexicographically smallest tuple:
+(
+  unresolved adjusted priority sum,
+  full raw total priority rank,
+  full prompt-order rank vector,
+  full rule-name vector
+)
+
+Selected final assignment:
+- mode = {{ legacy_selected_mode_winner.mode_text }}
+- {{ legacy_selected_mode_winner.assignment_text }}
+- unresolved adjusted priority sum = {{ legacy_selected_mode_winner.winner_unresolved_adjusted_priority_sum }}
+- full raw total priority rank = {{ legacy_selected_mode_winner.winner_full_raw_total_priority_rank }}
+- full prompt-order rank vector = {{ legacy_selected_mode_winner.winner_full_prompt_order_rank_vector }}
+- full rule-name vector = {{ legacy_selected_mode_winner.winner_full_rule_name_vector }}
+
+Applying to {{ query_expression }}:
+  {{ final_application.detail }}
+
+Therefore the answer is {{ '\\boxed{' ~ raw_answer ~ '}' }}.

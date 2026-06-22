@@ -1,0 +1,3 @@
+_target_: nvidia_nemotron_model_reasoning_challenge.generate.easy_reasoning.ProblemTypeConfig
+problem_type: physics_gravity
+template_path: configs/generate/templates/physics_gravity/easy_reasoning_en_v1.j2

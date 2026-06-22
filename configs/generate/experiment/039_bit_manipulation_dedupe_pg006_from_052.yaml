@@ -1,0 +1,18 @@
+# @package experiment
+
+name: 039_bit_manipulation_dedupe_pg006_from_052
+problem_file: data/problem_generation/006_anyway_family_expansion_from_005/bit_manipulation.jsonl
+source_split_dir: null
+template_name: bit_manipulation_dedupe_pg006_from_052_en_v1
+reasoning_mode: none
+problem_type_order:
+  - bit_manipulation
+problem_types:
+  bit_manipulation:
+    _target_: nvidia_nemotron_model_reasoning_challenge.generate.easy_reasoning.ProblemTypeConfig
+    problem_type: bit_manipulation
+    template_path: configs/generate/templates/bit_manipulation/nemotron_reasoning_compact_stage1_dedupe_en_v1.j2
+    reasoning_mode: structured
+    reasoning_builder_key: thk_bit_compact_stage1
+    structured_failure_mode_train: trace_anyway
+    structured_failure_mode_val: simple

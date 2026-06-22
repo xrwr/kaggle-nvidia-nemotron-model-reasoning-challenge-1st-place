@@ -1,0 +1,6 @@
+defaults:
+  - default
+  - _self_
+
+train_dir: data/generated/001_answer_only_baseline/train
+eval_dir: data/generated/001_answer_only_baseline/val

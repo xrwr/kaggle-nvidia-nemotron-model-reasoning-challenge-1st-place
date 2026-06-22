@@ -1,0 +1,20 @@
+# @package _global_
+defaults:
+  - /problem_type@problem_types.equation_transformation: equation_transformation
+
+name: 011_equation_transformation_pure_symbol_seen_50k
+analysis_source_file: null
+problem_type_order:
+  - equation_transformation
+problem_types:
+  equation_transformation:
+    generator_key: pure_symbol_seen
+    prior_path: outputs/problem_generation/002_equation_transformation_numeric_prior_from_002/prior.yaml
+    train_source_file: data/nvidia-nemotron-model-reasoning-challenge/train.csv
+    difficulty_prior:
+      simple: 4
+      complex: 1
+      no_local_evidence: 0
+    generate_count: 50000
+    max_attempts: 2048
+    random_seed: 43

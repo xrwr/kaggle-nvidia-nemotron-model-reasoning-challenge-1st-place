@@ -1,0 +1,7 @@
+defaults:
+  - default
+  - _self_
+
+train_dir: data/generated/066_equation_symbolic_forced_flip_sub_prefix_tuple_state_step2_status_40k_train_symbols/train
+eval_dir: data/generated/066_equation_symbolic_forced_flip_sub_prefix_tuple_state_step2_status_40k_train_symbols/val
+subset_names: null

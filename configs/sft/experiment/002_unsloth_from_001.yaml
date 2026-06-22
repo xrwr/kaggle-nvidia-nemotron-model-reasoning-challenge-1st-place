@@ -1,0 +1,7 @@
+# @package _global_
+defaults:
+  - override /model: nemotron_30b_unsloth
+  - override /trainer: unsloth
+  - _self_
+
+experiment_name: 002_unsloth_from_001

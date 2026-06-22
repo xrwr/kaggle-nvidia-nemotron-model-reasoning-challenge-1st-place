@@ -1,0 +1,7 @@
+defaults:
+  - default
+  - _self_
+
+train_dir: data/generated/055_full_pg006_trace_from_054_no_fa2/train
+eval_dir: data/generated/055_full_pg006_trace_from_054_no_fa2/val
+subset_names: null

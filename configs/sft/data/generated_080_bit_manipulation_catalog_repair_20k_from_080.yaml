@@ -1,0 +1,9 @@
+defaults:
+  - default
+  - _self_
+
+train_dir: data/generated/080_bit_manipulation_catalog_repair_20k_from_074/train
+eval_dir: data/generated/080_bit_manipulation_catalog_repair_20k_from_074/val
+subset_names:
+  - bit_manipulation
+validation_size: null

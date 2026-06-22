@@ -1,0 +1,7 @@
+_target_: nvidia_nemotron_model_reasoning_challenge.generate.easy_reasoning.ProblemTypeConfig
+problem_type: equation_transformation
+template_path: null
+reasoning_builder_key: null
+numeric24_priority_profile: ${numeric24_priority_profile.name}
+structured_failure_mode_train: skip
+structured_failure_mode_val: simple

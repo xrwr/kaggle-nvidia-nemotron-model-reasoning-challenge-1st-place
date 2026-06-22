@@ -1,0 +1,9 @@
+# @package hydra
+run:
+  dir: ${oc.select:experiment_output_dir,outputs/sft/${oc.select:experiment_name,_missing_experiment}}/hydra/${now:%Y-%m-%d_%H-%M-%S}
+sweep:
+  dir: ${oc.select:experiment_output_dir,outputs/sft/${oc.select:experiment_name,_missing_experiment}}/multirun/${now:%Y-%m-%d_%H-%M-%S}
+  subdir: ${hydra.job.num}
+output_subdir: .hydra
+job:
+  chdir: false

@@ -1,0 +1,15 @@
+_target_: nvidia_nemotron_model_reasoning_challenge.sft.SftModelConfig
+model_name_or_path: nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16
+tokenizer_name_or_path: null
+backend: trl
+trust_remote_code: true
+torch_dtype: bfloat16
+attn_implementation: null
+load_in_4bit: false
+load_in_8bit: false
+low_cpu_mem_usage: true
+device_map: null
+use_fast_tokenizer: false
+bnb_4bit_quant_type: nf4
+bnb_4bit_use_double_quant: true
+bnb_4bit_compute_dtype: bfloat16

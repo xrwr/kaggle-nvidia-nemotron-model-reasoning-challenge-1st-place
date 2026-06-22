@@ -1,0 +1,10 @@
+_target_: nvidia_nemotron_model_reasoning_challenge.sft.SftWandbConfig
+project: nvidia-nemotron-model-reasoning-challenge
+entity: null
+group: sft
+job_type: train
+tags:
+  - sft
+  - lora
+  - nemotron
+mode: null

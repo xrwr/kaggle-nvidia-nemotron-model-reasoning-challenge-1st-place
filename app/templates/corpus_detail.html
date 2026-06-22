@@ -1,0 +1,232 @@
+<style>
+    .corpus-detail-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    .corpus-detail-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #333;
+    }
+
+    .category-badge {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 600;
+        margin-left: 8px;
+    }
+
+    .badge-bit { background: #0074D9; color: #fff; }
+    .badge-gravity { background: #FF4136; color: #fff; }
+    .badge-unit { background: #2ECC40; color: #000; }
+    .badge-cipher { background: #FFDC00; color: #000; }
+    .badge-numeral { background: #FF851B; color: #000; }
+    .badge-symbol { background: #00CED1; color: #000; }
+    .badge-other { background: #bdc3c7; color: #333; }
+    .badge-subtype-numeric-guess { background: #dbeafe; color: #1d4ed8; }
+    .badge-subtype-numeric-deduce { background: #bfdbfe; color: #1e40af; }
+    .badge-subtype-pure_symbol-guess { background: #fce7f3; color: #9d174d; }
+    .badge-subtype-pure_symbol-deduce { background: #fbcfe8; color: #831843; }
+
+    .corpus-detail-meta {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        font-size: 13px;
+        color: #64748b;
+    }
+
+    .corpus-detail-section {
+        background: #f8fafc;
+        border: 1px solid #e0e0e0;
+        border-radius: 6px;
+        padding: 16px;
+        margin-bottom: 16px;
+    }
+
+    .corpus-detail-label {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #64748b;
+        margin-bottom: 8px;
+    }
+
+    .corpus-detail-content {
+        font-family: "SF Mono", Monaco, "Courier New", monospace;
+        font-size: 13px;
+        line-height: 1.65;
+        white-space: pre-wrap;
+        word-break: break-word;
+        color: #111827;
+    }
+
+    .corpus-answer-chip {
+        display: inline-block;
+        padding: 8px 14px;
+        border-radius: 6px;
+        background: #ecfdf5;
+        border: 1px solid #86efac;
+        color: #166534;
+        font-family: "SF Mono", Monaco, "Courier New", monospace;
+        font-weight: 700;
+    }
+
+    .copyable-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 8px;
+    }
+
+    .copy-button {
+        flex: 0 0 auto;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        background: #ffffff;
+        color: #334155;
+        padding: 5px 9px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .copy-button:hover {
+        background: #f8fafc;
+    }
+
+    .copy-button.copied {
+        border-color: #86efac;
+        background: #ecfdf5;
+        color: #166534;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        .corpus-detail-header {
+            border-color: #334155;
+        }
+
+        .corpus-detail-title,
+        .corpus-detail-content {
+            color: #f8fafc;
+        }
+
+        .corpus-detail-meta,
+        .corpus-detail-label {
+            color: #94a3b8;
+        }
+
+        .corpus-detail-section {
+            background: #1f2937;
+            border-color: #334155;
+        }
+
+        .copy-button {
+            background: #111827;
+            border-color: #475569;
+            color: #e5e7eb;
+        }
+
+        .copy-button:hover {
+            background: #1f2937;
+        }
+
+        .copy-button.copied,
+        .corpus-answer-chip {
+            background: #052e1a;
+            border-color: #15803d;
+            color: #bbf7d0;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .corpus-detail-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .corpus-detail-title {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            font-size: 15px;
+        }
+
+        .category-badge {
+            margin-left: 0;
+        }
+
+        .corpus-detail-section {
+            padding: 12px;
+        }
+
+        .corpus-detail-content,
+        .corpus-answer-chip {
+            font-size: 12px;
+            line-height: 1.6;
+        }
+    }
+</style>
+
+{% if detail %}
+<div class="corpus-detail-header">
+    <div class="corpus-detail-title">
+        {{ detail.corpus_id }}
+        <span class="category-badge {{ detail.badge_class }}">{{ detail.puzzle_label }}</span>
+        {% if detail.puzzle_subtype_label %}
+        <span class="category-badge {{ detail.puzzle_subtype_badge_class }}">{{ detail.puzzle_subtype_label }}</span>
+        {% endif %}
+    </div>
+    <div class="corpus-detail-meta">
+        <span>{{ detail.dataset_name }}</span>
+        {% if detail.source_id %}<span>Source {{ detail.source_id }}</span>{% endif %}
+        {% if detail.sample_id %}<span>Sample {{ detail.sample_id }}</span>{% endif %}
+        {% if detail.template %}<span>{{ detail.template }}</span>{% endif %}
+    </div>
+</div>
+
+<div class="corpus-detail-section">
+    <div class="copyable-header">
+        <div class="corpus-detail-label">Answer</div>
+        <button type="button" class="copy-button" data-copy-target="corpus-answer-copy" data-copy-label="Answer">Copy</button>
+    </div>
+    <div id="corpus-answer-copy" class="corpus-answer-chip">{{ detail.answer or "-" }}</div>
+</div>
+
+<div class="corpus-detail-section">
+    <div class="copyable-header">
+        <div class="corpus-detail-label">User Prompt</div>
+        <button type="button" class="copy-button" data-copy-target="corpus-user-prompt-copy" data-copy-label="User Prompt">Copy</button>
+    </div>
+    <div id="corpus-user-prompt-copy" class="corpus-detail-content">{{ detail.prompt }}</div>
+</div>
+
+{% if detail.assistant_reasoning %}
+<div class="corpus-detail-section">
+    <div class="copyable-header">
+        <div class="corpus-detail-label">Assistant Reasoning</div>
+        <button type="button" class="copy-button" data-copy-target="corpus-assistant-reasoning-copy" data-copy-label="Assistant Reasoning">Copy</button>
+    </div>
+    <div id="corpus-assistant-reasoning-copy" class="corpus-detail-content">{{ detail.assistant_reasoning }}</div>
+</div>
+{% endif %}
+
+{% if detail.assistant_answer %}
+<div class="corpus-detail-section">
+    <div class="copyable-header">
+        <div class="corpus-detail-label">Assistant Answer</div>
+        <button type="button" class="copy-button" data-copy-target="corpus-assistant-answer-copy" data-copy-label="Assistant Answer">Copy</button>
+    </div>
+    <div id="corpus-assistant-answer-copy" class="corpus-detail-content">{{ detail.assistant_answer }}</div>
+</div>
+{% endif %}
+{% endif %}

@@ -1,0 +1,35 @@
+# @package experiment
+# 目的: 098 final adapter の追加学習用に、v6 trace 表記の pure-symbol small-row residual trace を新規 20k 件生成する。
+# 072 と同じ template / builder を使い、join 系 5% を維持する。
+
+name: 073_equation_pure_symbol_small_row_residual_trace_v6_20k_join5_train_symbols
+problem_file: null
+source_split_dir: data/derived/035_equation_transformation_pure_join_train_sources
+source_split_names:
+  - val
+extra_train_problem_files:
+  - data/problem_generation/018_equation_transformation_pure_symbol_unseen20_200k_train_symbols_seed50/equation_transformation.jsonl
+extra_train_problem_limit: 200000
+template_name: equation_pure_symbol_small_row_residual_trace_v6_20k_join5_train_symbols_en_v1
+reasoning_mode: none
+n_jobs: 16
+incremental_record_write: true
+max_written_records_train: 20000
+metadata_quota_slot_train: pure_symbol_small_row_residual_answer_family
+metadata_quota_train:
+  join_answer: 1000
+  non_join_answer: 19000
+max_completion_tokens: 7680
+token_overflow_mode_train: skip
+token_overflow_mode_val: simple
+problem_type_order:
+  - equation_transformation
+problem_types:
+  equation_transformation:
+    _target_: nvidia_nemotron_model_reasoning_challenge.generate.easy_reasoning.ProblemTypeConfig
+    problem_type: equation_transformation
+    template_path: configs/generate/templates/equation_transformation/trace_reasoning_pure_symbol_small_row_residual_en_v6.j2
+    reasoning_mode: structured
+    reasoning_builder_key: pure_symbol_small_row_residual_v6
+    structured_failure_mode_train: skip
+    structured_failure_mode_val: simple

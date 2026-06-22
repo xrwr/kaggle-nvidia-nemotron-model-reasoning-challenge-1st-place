@@ -1,0 +1,8 @@
+defaults:
+  - default
+  - _self_
+
+# sft/100 の構成を基準に、train 側を synthetic-only の新規 trace 群へ差し替えた mixed dataset。
+train_dir: data/generated/086_synthetic_mixed_trace_v8_catalog_bit_220k_from_079_081_082_083_085/train
+eval_dir: data/generated/086_synthetic_mixed_trace_v8_catalog_bit_220k_from_079_081_082_083_085/val
+subset_names: null

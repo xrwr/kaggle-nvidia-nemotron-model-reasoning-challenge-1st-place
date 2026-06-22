@@ -1,0 +1,17 @@
+# @package _global_
+# 目的: sft/105 の text cipher 10k clean trace 用に、020/021 と同じ generator 設定で source を seed 47 から作り直す。
+# seed 47 は 16k source 生成が完走することを事前診断で確認済み。
+
+name: 024_sft105_text_cipher_16k_seed47_from_021
+output_dir: outputs/problem_generation/${name}
+dataset_dir: data/problem_generation/${name}
+problem_type_order:
+  - text_cipher
+problem_types:
+  text_cipher:
+    prior_path: configs/problem_generation/prior/text_cipher_v001.yaml
+    train_source_file: data/nvidia-nemotron-model-reasoning-challenge/train.csv
+    generate_count: 16000
+    max_attempts: 2048
+    example_candidate_pool_size: 256
+    random_seed: 47

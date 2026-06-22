@@ -1,0 +1,15 @@
+# @package _global_
+# 目的: text_cipher の hybrid reasoning SFT 用に、PG006 と同系統の synthetic 問題を 10000 件追加する。
+name: 009_text_cipher_10k_from_006
+output_dir: outputs/problem_generation/${name}
+dataset_dir: data/problem_generation/${name}
+problem_type_order:
+  - text_cipher
+problem_types:
+  text_cipher:
+    prior_path: configs/problem_generation/prior/text_cipher_v001.yaml
+    train_source_file: data/nvidia-nemotron-model-reasoning-challenge/train.csv
+    generate_count: 10000
+    max_attempts: 2048
+    example_candidate_pool_size: 256
+    random_seed: 43

@@ -1,0 +1,15 @@
+# @package experiment
+
+name: 026_text_cipher_confirmed_map_branching_hybrid_from_023
+template_name: text_cipher_confirmed_map_branching_hybrid_from_023_en_v1
+reasoning_mode: none
+problem_types:
+  text_cipher:
+    _target_: nvidia_nemotron_model_reasoning_challenge.generate.easy_reasoning.ProblemTypeConfig
+    problem_type: text_cipher
+    template_path: configs/generate/templates/text_cipher/trace_reasoning_confirmed_map_branching_hybrid_en_v1.j2
+    reasoning_mode: structured
+    reasoning_builder_key: confirmed_map_branching_hybrid
+    subtype_template_paths:
+      direct_word_lookup: configs/generate/templates/text_cipher/direct_word_lookup_en_v1.j2
+      candidate_completion: configs/generate/templates/text_cipher/candidate_completion_en_v1.j2

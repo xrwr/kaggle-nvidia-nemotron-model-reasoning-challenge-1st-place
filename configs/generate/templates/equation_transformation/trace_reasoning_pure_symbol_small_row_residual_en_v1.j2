@@ -1,0 +1,142 @@
+{%- if trace_kind == "message" -%}
+{{ message }}
+{%- elif trace_kind == "direct_join" -%}
+1 Parse and normalize rows
+
+{% for row in normalization_rows %}
+{{ row.id }}{{ " query" if row.kind == "query" else "" }}
+split {{ row.split }}
+left {{ row.left }}
+op {{ row.op }}
+right {{ row.right }}
+{% if row.output %}
+output {{ row.output }}
+{% endif %}
+normalized {{ row.normalized }}
+slots {{ row.slots }}
+signature {{ row.signature }}
+{{ "" }}
+{% endfor %}
+
+final_map
+{% for symbol in symbol_rows %}
+{{ symbol.raw }} {{ symbol.name }}
+{% endfor %}
+
+2 Join-first
+
+op join join_swap decision
+{% for row in join_scan_rows %}
+{{ row.op }} {{ row.join }} {{ row.join_swap }} {{ row.decision }}
+{% endfor %}
+query op {{ query_op }}
+query operator is seen; use {{ direct_join_rule }}
+{{ direct_join_rule_text }}
+candidate \boxed{ {{- prediction -}} }
+
+I will now return the answer in \boxed{}
+\boxed{ {{- prediction -}} }
+{%- elif trace_kind == "arithmetic" -%}
+1 Parse and normalize rows
+
+{% for row in normalization_rows %}
+{{ row.id }}{{ " query" if row.kind == "query" else "" }}
+split {{ row.split }}
+left {{ row.left }}
+op {{ row.op }}
+right {{ row.right }}
+{% if row.output %}
+output {{ row.output }}
+{% endif %}
+normalized {{ row.normalized }}
+slots {{ row.slots }}
+signature {{ row.signature }}
+{{ "" }}
+{% endfor %}
+
+final_map
+{% for symbol in symbol_rows %}
+{{ symbol.raw }} {{ symbol.name }}
+{% endfor %}
+
+2 Join-first
+
+op join join_swap decision
+{% for row in join_scan_rows %}
+{{ row.op }} {{ row.join }} {{ row.join_swap }} {{ row.decision }}
+{% endfor %}
+query op {{ operator_summary.query_op }}
+{% if operator_summary.query_seen == "yes" %}
+query operator is seen; continue
+{% else %}
+query operator is unseen; continue
+{% endif %}
+
+3 Candidate rows
+
+rule subset {{ rule_subset | join(" ") }}
+small_equations {{ config.max_small_equations }}
+residual_unknown_cap {{ config.residual_unknown_cap }}
+residual_trial_cap {{ config.residual_trial_cap }}
+max_trace_payload_chars {{ config.max_trace_payload_chars }}
+
+{% for table in row_tables %}
+{{ table.equation_id }} {{ table.kind }} rows {{ table.row_count }}
+normalized {{ table.normalized }}
+{% if table.kind == "small" %}
+signature {{ table.signature }}
+slots {{ table.slots }}
+state slots {{ table.state_slots }}
+idx rule {{ table.signature }} {{ table.state_slots }}
+{% for row in table.rows %}
+{{ row.index }} {{ row.rule }} {{ row.pattern_digits }} {{ row.digits }}
+{% endfor %}
+{% endif %}
+{% endfor %}
+small_order {{ small_order | join(" ") if small_order else "none" }}
+
+4 Search
+
+{% for event in search_events %}{% if event.kind == "row_try" %}
+{% if event.status == "try" %}Try {{ event.equation_id }} row{{ event.row_index }} rule {{ event.rule }} state {{ event.state_slots }}={{ event.digits }} mode {{ event.mode }} group {{ event.group }}
+{% else %}Try {{ event.equation_id }} row{{ event.row_index }} rule {{ event.rule }} state {{ event.state_slots }}={{ event.digits }} reject {{ event.reason }}
+{% endif %}
+{% elif event.kind == "branch_result" %}
+Branch {{ event.equation_id }} row{{ event.row_index }} {{ event.status }} {{ event.reason }}
+{% elif event.kind == "residual" %}
+
+Residual {{ event.equation_id }} normalized {{ event.normalized }}
+input unknown
+{{ event.input_unknown }}
+output unknown
+{{ event.output_unknown }}
+remaining {{ event.remaining_digits }}
+trials {{ event.trial_count }}
+rules {{ event.rules | join(" ") }}
+{% if event.rules | length == 1 and event.rules[0] == "none" %}no active rule candidates
+{% else %}
+{% if event.assignment_header %}{{ event.assignment_header }} rule value output expected status assign
+{% else %}rule value output expected status assign
+{% endif %}
+{% for line in event.trials %}
+{{ line }}
+{% endfor %}
+{% endif %}
+valid {{ event.valid_count }}
+updates {{ event.updates | join(" ") }}
+status {{ event.status }}
+{% endif %}
+{% endfor %}
+{{ "" }}
+5 Query computation
+
+{% for line in completion_lines %}
+{{ line }}
+{% endfor %}
+{% for line in query_lines %}
+{{ line }}
+{% endfor %}
+
+I will now return the answer in \boxed{}
+\boxed{ {{- prediction -}} }
+{%- endif -%}

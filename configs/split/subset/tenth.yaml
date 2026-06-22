@@ -1,0 +1,4 @@
+name: tenth
+train_fraction: 0.1
+train_count: null
+puzzle_types: null

@@ -1,0 +1,67 @@
+# @package _global_
+# 目的: 073 と同じ exhaustive_u4 keep-only 20k dataset を、073 final adapter
+# から warm-start してもう 1 epoch 学習し、同一データ継続学習の効果を確認する。
+defaults:
+  - override /data: generated_063_equation_symbolic_exhaustive_u4_keep_only_20k_join10_train_symbols
+  - override /model: nemotron_30b_unsloth
+  - override /trainer: unsloth
+  - _self_
+
+experiment_name: 074_equation_symbolic_exhaustive_u4_warm073
+
+model:
+  model_name_or_path: outputs/sft/073_equation_symbolic_exhaustive_u4_keep_only_20k_join10_train_symbols/adapter
+  attn_implementation: flash_attention_2
+  remote_moe_fastpath: packed_lora_shared
+  remote_moe_fastpath_validate: false
+
+trainer:
+  per_device_train_batch_size: 2
+  per_device_eval_batch_size: 2
+  gradient_accumulation_steps: 8
+  num_train_epochs: 1.0
+  learning_rate: 2.0e-4
+  optim: adamw_bnb_8bit
+  max_length: 8192
+
+  logging_steps: 1
+  eval_strategy: epoch
+  load_best_model_at_end: false
+  early_stopping_patience: null
+
+  gradient_checkpointing: true
+  gradient_checkpointing_mode: torch
+  gradient_checkpointing_kwargs:
+    use_reentrant: false
+  torch_empty_cache_steps: 10
+  step_empty_cache_enabled: true
+  step_empty_cache_interval: 10
+  step_empty_cache_offset: 0
+
+  loss_mode: linear_ce
+  loss_chunk_size: 512
+  loss_checkpoint_chunks: true
+
+  save_strategy: steps
+  save_steps: 50
+  save_total_limit: 2
+
+  step_telemetry_enabled: true
+  step_telemetry_interval: 1
+  step_telemetry_nvidia_smi: true
+
+lora:
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - in_proj
+    - out_proj
+    - up_proj
+    - down_proj
+    - gate_proj
+    - lm_head
+  target_parameters:
+    - experts.up_proj
+    - experts.down_proj

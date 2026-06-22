@@ -1,0 +1,18 @@
+{%- macro render_attempt(attempt) -%}
+{%- if attempt.kind == "parse_failure" -%}
+Attempt {{ attempt.attempt_number }}: Parse the bit examples and query input. Failed to read a valid 8-bit task.
+{%- elif attempt.kind == "test_failure" -%}
+Attempt {{ attempt.attempt_number }}: Test {{ attempt.test_target_text }}. Failed on example {{ attempt.example_index }}: {{ attempt.input_value }} -> {{ attempt.actual_output }}, expected {{ attempt.expected_output }}.
+{%- elif attempt.kind == "test_success" -%}
+Attempt {{ attempt.attempt_number }}: Test {{ attempt.test_target_text }}. This matches all {{ attempt.example_count }} examples.
+{%- elif attempt.kind == "reuse_selected_expression" -%}
+Attempt {{ attempt.attempt_number }}: Reuse the solver-selected expression. This produced the final answer.
+{%- elif attempt.kind == "verbatim_attempt" -%}
+Attempt {{ attempt.attempt_number }}: {{ attempt.text }}
+{%- else -%}
+{{ attempt.text }}
+{%- endif -%}
+{%- endmacro -%}
+{%- for attempt in attempts %}{{ render_attempt(attempt) }}{% if not loop.last %}
+{% endif %}{% endfor %}{% if attempts %}
+{% endif %}Final answer: \boxed{ {{- final_answer -}}}

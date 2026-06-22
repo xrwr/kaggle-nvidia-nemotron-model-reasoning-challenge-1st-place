@@ -1,0 +1,31 @@
+# @package _global_
+defaults:
+  - override /data: generated_017_plus_018_equation_transformation_numeric24_prior_mode_equation_transformation
+  - override /model: nemotron_30b_unsloth
+  - override /trainer: unsloth
+  - _self_
+
+experiment_name: 027_lmhead_lr_from_026
+
+trainer:
+  per_device_train_batch_size: 1
+  per_device_eval_batch_size: 1
+  gradient_accumulation_steps: 16
+  num_train_epochs: 2.0
+  learning_rate: 2.0e-4
+  max_length: 8192
+  load_best_model_at_end: false
+  early_stopping_patience: null
+
+lora:
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - in_proj
+    - out_proj
+    - up_proj
+    - down_proj
+    - gate_proj
+    - lm_head

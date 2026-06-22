@@ -1,0 +1,2274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <title>NVIDIA Nemotron Reasoning Challenge Viewer</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234a5568'/%3E%3Crect x='12' y='12' width='16' height='16' rx='3' fill='%23ecf0f1'/%3E%3Crect x='36' y='12' width='16' height='16' rx='3' fill='%23ecf0f1'/%3E%3Crect x='12' y='36' width='16' height='16' rx='3' fill='%232ecc71'/%3E%3Cpath d='M39 44l5 5 10-12' fill='none' stroke='%232ecc71' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            color-scheme: light dark;
+            --page-bg: #f5f5f5;
+            --surface-bg: #ffffff;
+            --surface-muted-bg: #f8fafc;
+            --surface-subtle-bg: #fafafa;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --text-muted: #64748b;
+            --text-strong: #111827;
+            --border-subtle: #e5e7eb;
+            --border-muted: #d1d5db;
+            --border-strong: #cbd5e1;
+            --link-color: #1d4ed8;
+            --selected-bg: #eff6ff;
+            --selected-text: #1d4ed8;
+            --shadow-soft: 0 1px 3px rgba(0,0,0,0.1);
+            --shadow-floating: 0 12px 32px rgba(15, 23, 42, 0.25);
+            --preview-bg: #0f172a;
+            --preview-text: #f8fafc;
+            --success-bg: #ecfdf5;
+            --success-border: #86efac;
+            --success-text: #166534;
+            --danger-bg: #fef2f2;
+            --danger-border: #fca5a5;
+            --danger-text: #991b1b;
+        }
+
+        html {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            background-color: var(--page-bg);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            padding: 18px;
+            min-height: 100vh;
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1760px;
+            margin: 0 auto;
+            min-width: 0;
+        }
+
+        .page-title {
+            text-align: left;
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+
+        .top-strip {
+            display: grid;
+            gap: 24px;
+            align-items: start;
+            margin-bottom: 24px;
+            min-width: 0;
+        }
+
+        .content-stack {
+            display: grid;
+            gap: 24px;
+            align-items: start;
+            min-width: 0;
+        }
+
+        .controls-section,
+        .compare-section,
+        .overview-section,
+        .detail-overlay {
+            padding: 20px;
+            background: var(--surface-bg);
+            border-radius: 8px;
+            box-shadow: var(--shadow-soft);
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .controls-section h2,
+        .compare-section h2,
+        .overview-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            text-align: center;
+            color: var(--text-primary);
+        }
+
+        .compact-form {
+            display: grid;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .compact-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px 16px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .field label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .field input,
+        .field select,
+        .field textarea {
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+            padding: 8px 10px;
+            font-size: 13px;
+            border-radius: 4px;
+            border: 1px solid var(--border-muted);
+            background: var(--surface-bg);
+            color: var(--text-primary);
+        }
+
+        .field textarea {
+            min-height: 72px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .checkbox-list {
+            display: grid;
+            gap: 6px;
+            max-height: 180px;
+            overflow: auto;
+            border: 1px solid var(--border-subtle);
+            border-radius: 4px;
+            padding: 8px;
+            background: var(--surface-subtle-bg);
+        }
+
+        .checkbox-list label {
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+            font-size: 13px;
+            color: var(--text-primary);
+        }
+
+        .submit-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .submit-row button {
+            background: #4a5568;
+            color: #fff;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .submit-row button:hover { background: #5a6578; }
+
+        .subtle {
+            color: var(--text-secondary);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .copy-button {
+            flex: 0 0 auto;
+            border: 1px solid var(--border-strong);
+            border-radius: 6px;
+            background: var(--surface-bg);
+            color: var(--text-primary);
+            padding: 5px 9px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .copy-button:hover {
+            background: var(--surface-muted-bg);
+        }
+
+        .copy-button.copied {
+            border-color: var(--success-border);
+            background: var(--success-bg);
+            color: var(--success-text);
+        }
+
+        .run-config-expander {
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            background: var(--surface-muted-bg);
+        }
+
+        .run-config-expander[open] {
+            background: var(--surface-bg);
+        }
+
+        .run-config-summary {
+            cursor: pointer;
+            list-style: none;
+            padding: 10px 12px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .run-config-summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .run-config-summary::before {
+            content: "▸";
+            display: inline-block;
+            margin-right: 8px;
+            color: var(--text-muted);
+            transition: transform 0.14s ease;
+        }
+
+        .run-config-expander[open] .run-config-summary::before {
+            transform: rotate(90deg);
+        }
+
+        .run-config-body {
+            display: grid;
+            gap: 10px;
+            padding: 0 12px 12px;
+        }
+
+        .run-config-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .run-config-path {
+            color: var(--text-muted);
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .run-config-content {
+            margin: 0;
+            padding: 12px;
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            background: var(--surface-muted-bg);
+            color: var(--text-strong);
+            font-family: "SF Mono", Monaco, "Courier New", monospace;
+            font-size: 13px;
+            line-height: 1.65;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .warning-list,
+        .empty-list {
+            display: grid;
+            gap: 8px;
+        }
+
+        .compare-table-wrapper {
+            overflow-x: auto;
+        }
+
+        .compare-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .compare-table th,
+        .compare-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .compare-table th {
+            color: #64748b;
+            font-weight: 700;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .analyze-table-wrapper {
+            overflow: visible;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #fff;
+        }
+
+        .analyze-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            table-layout: fixed;
+        }
+
+        .analyze-table th,
+        .analyze-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+            vertical-align: top;
+            overflow-wrap: anywhere;
+        }
+
+        .analyze-table th {
+            color: #64748b;
+            font-weight: 700;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .token-count-number {
+            text-align: right;
+            white-space: nowrap;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .corpus-table-wrapper {
+            overflow: visible;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #fff;
+        }
+
+        .corpus-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            table-layout: fixed;
+        }
+
+        .corpus-table th,
+        .corpus-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+            vertical-align: top;
+            overflow-wrap: anywhere;
+        }
+
+        .corpus-table th {
+            color: #64748b;
+            font-weight: 700;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .corpus-token-sum {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .trace-select-panel {
+            display: grid;
+            gap: 12px;
+            padding: 14px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #fff;
+        }
+
+        .trace-select-form {
+            display: grid;
+            gap: 12px;
+        }
+
+        .trace-select-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px 16px;
+        }
+
+        .trace-select-hint {
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .analyze-row {
+            cursor: pointer;
+        }
+
+        .analyze-row:hover {
+            background: #f8fafc;
+        }
+
+        .analyze-row.selected {
+            background: #eff6ff;
+        }
+
+        .analyze-row.selected td:first-child {
+            color: #1d4ed8;
+            font-weight: 700;
+        }
+
+        .corpus-row.selected {
+            background: #eff6ff;
+        }
+
+        .corpus-row.selected td:first-child {
+            color: #1d4ed8;
+            font-weight: 700;
+        }
+
+        .analyze-problem-link,
+        .corpus-source-link,
+        .trace-action-link {
+            position: relative;
+            color: #1d4ed8;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .trace-action-link { display: none; }
+
+        .prompt-preview {
+            position: absolute;
+            left: 0;
+            top: calc(100% + 8px);
+            width: min(560px, 80vw);
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            background: #0f172a;
+            color: #f8fafc;
+            display: block;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            line-height: 1.55;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translateY(4px);
+            transition: opacity 0.14s ease, transform 0.14s ease;
+            z-index: 20;
+        }
+
+        .analyze-problem-link:hover .prompt-preview,
+        .analyze-problem-link:focus-visible .prompt-preview,
+        .corpus-source-link:hover .prompt-preview,
+        .corpus-source-link:focus-visible .prompt-preview {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .pagination-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .page-range-label {
+            color: #475569;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .pagination {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .pagination-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 36px;
+            padding: 7px 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            background: #fff;
+            color: #334155;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .pagination-link.active {
+            background: #0f172a;
+            color: #f8fafc;
+            border-color: #0f172a;
+        }
+
+        .pagination-link.disabled {
+            color: #94a3b8;
+            pointer-events: none;
+            background: #f8fafc;
+        }
+
+        .analyze-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 8px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            border: 1px solid #e5e7eb;
+            background: #f8fafc;
+            color: #334155;
+            white-space: nowrap;
+        }
+
+        .analyze-status-pill.status-correct {
+            background: #ecfdf5;
+            border-color: #86efac;
+            color: #166534;
+        }
+
+        .analyze-status-pill.status-incorrect,
+        .analyze-status-pill.status-missing {
+            background: #fef2f2;
+            border-color: #fca5a5;
+            color: #991b1b;
+        }
+
+        .analyze-status-pill.status-not_applicable {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+            color: #475569;
+        }
+
+        .analyze-number {
+            text-align: right;
+            font-family: ui-monospace, SFMono-Regular, SFMono-Regular, Menlo, Consolas, monospace;
+            white-space: nowrap;
+        }
+
+        .analyze-token {
+            font-family: ui-monospace, SFMono-Regular, SFMono-Regular, Menlo, Consolas, monospace;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .overview-header {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 12px;
+            min-width: 0;
+        }
+
+        .overview-header-spacer {
+            min-height: 1px;
+        }
+
+        .overview-title {
+            margin-bottom: 0;
+            text-align: center;
+        }
+
+        .overview-header-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            flex: 0 0 auto;
+            justify-self: end;
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .workspace-nav {
+            display: flex;
+            justify-content: flex-start;
+            margin: 14px 0 18px;
+            max-width: 100%;
+            min-width: 0;
+        }
+
+        .workspace-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            background: #ffffff;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+            max-width: 100%;
+            min-width: 0;
+        }
+
+        .workspace-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 120px;
+            padding: 8px 14px;
+            border-radius: 6px;
+            color: #475569;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .workspace-link.active {
+            background: #0f172a;
+            color: #f8fafc;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.18);
+        }
+
+        .overview-secondary-controls {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 12px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .view-mode-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            background: #f8fafc;
+            max-width: 100%;
+            min-width: 0;
+        }
+
+        .view-mode-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 72px;
+            padding: 7px 12px;
+            border-radius: 6px;
+            color: #475569;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .view-mode-link.active {
+            background: #0f172a;
+            color: #f8fafc;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.18);
+        }
+
+        .view-mode-link.disabled {
+            color: #94a3b8;
+            pointer-events: none;
+        }
+
+        .overview-inline-form {
+            display: flex;
+            align-items: flex-end;
+        }
+
+        .overview-inline-fields {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .field-inline {
+            min-width: 120px;
+        }
+
+        .field-inline label {
+            font-size: 12px;
+        }
+
+        .field-inline select {
+            min-width: 96px;
+        }
+
+        .compare-row-selected {
+            background: #eff6ff;
+        }
+
+        .compare-row-selected td:first-child {
+            color: #1d4ed8;
+            font-weight: 700;
+        }
+
+        .warning-item,
+        .empty-item {
+            padding: 10px 12px;
+            border-radius: 4px;
+            border: 1px solid #e0e0e0;
+            background: #fafafa;
+            color: #555;
+            font-size: 13px;
+        }
+
+        .stats {
+            text-align: center;
+            color: #666;
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+
+        .stats-accuracy {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .accuracy-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: #f3f4f6;
+            border: 1px solid #e5e7eb;
+            color: #374151;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item { display: flex; align-items: center; gap: 6px; }
+
+        .legend-box { width: 12px; height: 12px; border: 1px solid #ccc; border-radius: 2px; }
+
+        .dataset-groups {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            align-items: stretch;
+        }
+
+        .dataset-group {
+            display: grid;
+            gap: 10px;
+            align-items: start;
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #fbfbfc;
+        }
+
+        .dataset-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .dataset-label {
+            font-size: 14px;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .dataset-stats {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            color: #666;
+            font-size: 12px;
+        }
+
+        .dataset-stat {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .dataset-subgroups {
+            display: grid;
+            gap: 12px;
+        }
+
+        .dataset-subgroup {
+            display: grid;
+            gap: 8px;
+        }
+
+        .dataset-subgroup-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .dataset-subgroup-label {
+            font-size: 13px;
+            color: #475569;
+            font-weight: 700;
+        }
+
+        .problem-grid {
+            --problem-box-size: clamp(10px, 0.9vw, 14px);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(var(--problem-box-size), var(--problem-box-size)));
+            gap: 1px;
+            padding: 2px;
+            background-color: #e0e0e0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            width: 100%;
+            justify-content: start;
+            align-content: start;
+        }
+
+        .problem-box {
+            width: var(--problem-box-size);
+            height: var(--problem-box-size);
+            display: block;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-decoration: none;
+        }
+
+        .problem-box:hover { transform: scale(1.4); z-index: 1; outline: 1px solid #333; }
+        .problem-box.selected { outline: 2px solid #333; transform: none; z-index: 2; }
+        .problem-box.status-solved { background: #2ecc71; }
+        .problem-box.status-partially_solved { background: #f1c40f; }
+        .problem-box.status-unsolved { background: #ecf0f1; }
+        .problem-box.status-both_correct { background: #2ecc71; }
+        .problem-box.status-target_only_correct { background: #3498db; }
+        .problem-box.status-baseline_only_correct { background: #e74c3c; }
+        .problem-box.status-both_wrong { background: #ecf0f1; }
+
+        .detail-overlay { display: none; }
+        .detail-overlay.visible { display: block; }
+
+        .problem-link {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .tokenizer-panel {
+            display: grid;
+            gap: 16px;
+        }
+
+        .tokenizer-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .tokenizer-model {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #475569;
+            font-size: 13px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .tokenizer-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tokenizer-action {
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            background: #fff;
+            color: #334155;
+            padding: 7px 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .tokenizer-action:hover {
+            background: #f8fafc;
+        }
+
+        .tokenizer-input {
+            min-height: 220px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            line-height: 1.55;
+        }
+
+        .tokenizer-result-panel {
+            display: grid;
+            gap: 12px;
+        }
+
+        .tokenizer-stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .tokenizer-stat {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #f8fafc;
+        }
+
+        .tokenizer-stat-label {
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .tokenizer-stat-value {
+            color: #0f172a;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .tokenizer-context-bar {
+            height: 10px;
+            overflow: hidden;
+            border-radius: 999px;
+            background: #e5e7eb;
+        }
+
+        .tokenizer-context-fill {
+            width: 0%;
+            height: 100%;
+            border-radius: inherit;
+            background: #2ecc71;
+            transition: width 0.16s ease;
+        }
+
+        .tokenizer-status {
+            color: #64748b;
+            font-size: 13px;
+            min-height: 20px;
+        }
+
+        .tokenizer-status.error {
+            color: #b91c1c;
+        }
+
+        .tokenizer-preview {
+            min-height: 120px;
+            padding: 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #fff;
+            color: #0f172a;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 13px;
+            line-height: 1.65;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+
+        .tokenizer-token {
+            border-radius: 3px;
+            background: #dbeafe;
+        }
+
+        .tokenizer-token.token-color-1 {
+            background: #bbf7d0;
+        }
+
+        .tokenizer-token.token-color-2 {
+            background: #fde68a;
+        }
+
+        .tokenizer-token.token-color-3 {
+            background: #fecdd3;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --page-bg: #0f172a;
+                --surface-bg: #111827;
+                --surface-muted-bg: #1f2937;
+                --surface-subtle-bg: #172033;
+                --text-primary: #e5e7eb;
+                --text-secondary: #cbd5e1;
+                --text-muted: #94a3b8;
+                --text-strong: #f8fafc;
+                --border-subtle: #334155;
+                --border-muted: #475569;
+                --border-strong: #64748b;
+                --link-color: #93c5fd;
+                --selected-bg: #1e3a5f;
+                --selected-text: #bfdbfe;
+                --shadow-soft: 0 1px 3px rgba(0,0,0,0.45);
+                --shadow-floating: 0 14px 34px rgba(0,0,0,0.5);
+                --preview-bg: #020617;
+                --preview-text: #f8fafc;
+                --success-bg: #052e1a;
+                --success-border: #15803d;
+                --success-text: #bbf7d0;
+                --danger-bg: #450a0a;
+                --danger-border: #b91c1c;
+                --danger-text: #fecaca;
+            }
+
+            .controls-section,
+            .compare-section,
+            .overview-section,
+            .detail-overlay,
+            .analyze-table-wrapper,
+            .corpus-table-wrapper,
+            .trace-select-panel,
+            .workspace-toggle,
+            .trace-diff-panel,
+            .prediction-card {
+                background: var(--surface-bg);
+                border-color: var(--border-subtle);
+            }
+
+            .run-config-expander,
+            .run-config-content,
+            .warning-item,
+            .empty-item,
+            .accuracy-pill,
+            .dataset-group,
+            .tokenizer-stat,
+            .tokenizer-preview,
+            .trace-detail-section,
+            .prompt-section,
+            .answer-section,
+            .prediction-section,
+            .corpus-detail-section,
+            .raw-output,
+            .prediction-value,
+            .logprob-pill {
+                background: var(--surface-muted-bg);
+                border-color: var(--border-subtle);
+                color: var(--text-strong);
+            }
+
+            .field input,
+            .field select,
+            .field textarea,
+            .copy-button,
+            .tokenizer-action,
+            .pagination-link {
+                background: var(--surface-bg);
+                border-color: var(--border-muted);
+                color: var(--text-primary);
+            }
+
+            .copy-button:hover,
+            .tokenizer-action:hover,
+            .analyze-row:hover {
+                background: var(--surface-muted-bg);
+            }
+
+            .controls-section h2,
+            .compare-section h2,
+            .overview-title,
+            .problem-info,
+            .corpus-detail-title,
+            .prediction-solver,
+            .tokenizer-stat-value,
+            .trace-detail-content,
+            .corpus-detail-content,
+            .prompt-full,
+            .prediction-value,
+            .raw-output,
+            .dataset-stat {
+                color: var(--text-strong);
+            }
+
+            .field label,
+            .subtle,
+            .stats,
+            .dataset-label,
+            .dataset-stats,
+            .detail-nav,
+            .answer-label,
+            .prediction-section h3,
+            .prediction-meta-label,
+            .run-config-path,
+            .trace-detail-label,
+            .corpus-detail-label,
+            .corpus-detail-meta,
+            .tokenizer-model,
+            .tokenizer-stat-label,
+            .tokenizer-status,
+            .trace-select-hint,
+            .page-range-label,
+            .compare-table th,
+            .analyze-table th,
+            .corpus-table th {
+                color: var(--text-muted);
+            }
+
+            .analyze-table th,
+            .analyze-table td,
+            .corpus-table th,
+            .corpus-table td,
+            .compare-table th,
+            .compare-table td,
+            .logprob-table th,
+            .logprob-table td,
+            .detail-header,
+            .corpus-detail-header,
+            .prediction-card-header {
+                border-color: var(--border-subtle);
+            }
+
+            .prediction-card-header {
+                background: var(--surface-muted-bg);
+            }
+
+            .analyze-row.selected,
+            .corpus-row.selected,
+            .compare-row-selected {
+                background: var(--selected-bg);
+            }
+
+            .analyze-row.selected td:first-child,
+            .corpus-row.selected td:first-child,
+            .compare-row-selected td:first-child,
+            .analyze-problem-link,
+            .corpus-source-link,
+            .trace-action-link {
+                color: var(--selected-text);
+            }
+
+            .problem-grid {
+                background-color: var(--border-subtle);
+                border-color: var(--border-muted);
+            }
+
+            .problem-box.status-unsolved,
+            .problem-box.status-both_wrong {
+                background: #475569;
+            }
+
+            .pagination-link.disabled,
+            .view-mode-toggle {
+                background: var(--surface-muted-bg);
+                color: var(--text-muted);
+                border-color: var(--border-subtle);
+            }
+
+            .analyze-status-pill {
+                background: var(--surface-muted-bg);
+                border-color: var(--border-subtle);
+                color: var(--text-primary);
+            }
+
+            .analyze-status-pill.status-correct,
+            .copy-button.copied,
+            .corpus-answer-chip,
+            .status-correct {
+                background: var(--success-bg);
+                border-color: var(--success-border);
+                color: var(--success-text);
+            }
+
+            .analyze-status-pill.status-incorrect,
+            .analyze-status-pill.status-missing,
+            .status-incorrect {
+                background: var(--danger-bg);
+                border-color: var(--danger-border);
+                color: var(--danger-text);
+            }
+
+            .tokenizer-context-bar,
+            .trace-diff-line.header,
+            .trace-diff-line.context {
+                background: #334155;
+                color: #e5e7eb;
+            }
+
+            .trace-diff-line.add {
+                background: #064e3b;
+                color: #bbf7d0;
+            }
+
+            .trace-diff-line.remove {
+                background: #7f1d1d;
+                color: #fecaca;
+            }
+
+            .tokenizer-token {
+                background: #1d4ed8;
+                color: #eff6ff;
+            }
+
+            .tokenizer-token.token-color-1 {
+                background: #047857;
+            }
+
+            .tokenizer-token.token-color-2 {
+                background: #a16207;
+            }
+
+            .tokenizer-token.token-color-3 {
+                background: #be123c;
+            }
+        }
+
+        @media (max-width: 1400px) {
+            .compact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 1200px) {
+            .top-strip { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 900px) {
+            .compact-grid { grid-template-columns: 1fr; }
+            body { padding: 12px; }
+            .overview-header {
+                grid-template-columns: 1fr;
+                align-items: stretch;
+            }
+            .overview-header-spacer { display: none; }
+            .overview-header-actions {
+                justify-content: flex-start;
+                justify-self: start;
+            }
+            .overview-secondary-controls { justify-content: stretch; }
+            .overview-inline-form,
+            .overview-inline-fields { width: 100%; }
+            .trace-select-grid { grid-template-columns: 1fr; }
+            .tokenizer-stats { grid-template-columns: 1fr; }
+            .tokenizer-actions { width: 100%; }
+            .tokenizer-action { flex: 1 1 auto; }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+                background: var(--page-bg);
+            }
+
+            .page-title {
+                font-size: 17px;
+                line-height: 1.35;
+                margin-bottom: 12px;
+            }
+
+            .top-strip,
+            .content-stack {
+                gap: 12px;
+            }
+
+            .controls-section,
+            .overview-section,
+            .detail-overlay {
+                padding: 12px;
+                border-radius: 8px;
+            }
+
+            .controls-section h2,
+            .overview-title {
+                font-size: 16px;
+                text-align: left;
+            }
+
+            .workspace-nav {
+                margin: 10px 0 14px;
+            }
+
+            .workspace-toggle {
+                width: 100%;
+                overflow-x: auto;
+                justify-content: flex-start;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .workspace-link {
+                min-width: 118px;
+            }
+
+            .field input,
+            .field select,
+            .field textarea {
+                min-height: 40px;
+                font-size: 16px;
+            }
+
+            .field select {
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .run-config-content,
+            .tokenizer-preview,
+            .trace-detail-content,
+            .trace-diff-line {
+                font-size: 12px;
+                line-height: 1.6;
+            }
+
+            .view-mode-toggle {
+                width: 100%;
+                overflow-x: auto;
+                justify-content: flex-start;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .view-mode-link {
+                min-width: 78px;
+                white-space: nowrap;
+            }
+
+            .stats,
+            .stats-accuracy,
+            .legend,
+            .pagination-bar {
+                justify-content: flex-start;
+                text-align: left;
+            }
+
+            .pagination {
+                width: 100%;
+                overflow-x: auto;
+                flex-wrap: nowrap;
+                padding-bottom: 2px;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .pagination-link {
+                flex: 0 0 auto;
+            }
+
+            .dataset-group {
+                padding: 10px;
+            }
+
+            .dataset-header,
+            .dataset-subgroup-header {
+                align-items: flex-start;
+            }
+
+            .dataset-stats {
+                width: 100%;
+                gap: 6px 10px;
+            }
+
+            .problem-grid {
+                --problem-box-size: 14px;
+                gap: 2px;
+            }
+
+            .problem-box {
+                touch-action: manipulation;
+            }
+
+            .problem-box:hover {
+                transform: none;
+            }
+
+            .analyze-table-wrapper,
+            .corpus-table-wrapper {
+                border: none;
+                background: transparent;
+            }
+
+            .analyze-table,
+            .corpus-table,
+            .analyze-table tbody,
+            .corpus-table tbody {
+                display: block;
+                width: 100%;
+            }
+
+            .analyze-table thead,
+            .corpus-table thead {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+                clip: rect(0 0 0 0);
+                white-space: nowrap;
+            }
+
+            .analyze-table tr,
+            .corpus-table tr {
+                display: grid;
+                gap: 8px;
+                padding: 12px;
+                margin-bottom: 10px;
+                border: 1px solid #e5e7eb;
+                border-radius: 8px;
+                background: #ffffff;
+            }
+
+            .analyze-table td,
+            .corpus-table td {
+                display: grid;
+                grid-template-columns: minmax(92px, 38%) minmax(0, 1fr);
+                gap: 10px;
+                padding: 0;
+                border-bottom: 0;
+                min-width: 0;
+            }
+
+            .analyze-table td::before,
+            .corpus-table td::before {
+                content: attr(data-label);
+                color: #64748b;
+                font-size: 11px;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
+            }
+
+            .token-count-number,
+            .analyze-number {
+                text-align: left;
+            }
+
+            .prompt-preview {
+                display: none;
+            }
+
+            .trace-select-panel,
+            .trace-detail-section,
+            .trace-diff-panel,
+            .tokenizer-stat {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="page-title">NVIDIA Nemotron Reasoning Challenge Viewer</div>
+
+        <nav class="workspace-nav" aria-label="Workspace">
+            <div class="workspace-toggle">
+                {% for link in workspace_links %}
+                <a
+                    class="workspace-link{% if link.active %} active{% endif %}{% if link.disabled %} disabled{% endif %}"
+                    href="{{ link.href }}"
+                    {% if link.disabled %}aria-disabled="true"{% endif %}
+                >{{ link.label }}</a>
+                {% endfor %}
+            </div>
+        </nav>
+
+        {% if active_workspace == "evaluation" %}
+        <div class="top-strip">
+            <section class="controls-section">
+                <h2>Evaluation Run</h2>
+                <form class="compact-form" method="get">
+                    <input type="hidden" name="data_root" value="{{ data_root_input }}">
+                    {% if problem_file_input %}
+                    <input type="hidden" name="problem_file" value="{{ problem_file_input }}">
+                    {% endif %}
+                    <input type="hidden" name="result_roots" value="{{ result_roots_input }}">
+                    <input type="hidden" name="query" value="{{ query }}">
+                    <input type="hidden" name="status" value="{{ status_filter }}">
+                    <input type="hidden" name="view_mode" value="{{ view_mode }}">
+                    <input type="hidden" name="analyze_focus" value="{{ analyze_focus }}">
+                    <input type="hidden" name="page" value="{{ page_state.page }}">
+
+                    <div class="field">
+                        <label for="result_dir">Run Directory</label>
+                        <select id="result_dir" name="result_dir" onchange="this.form.submit()">
+                            {% if result_dir_options %}
+                                {% for option in result_dir_options %}
+                                <option value="{{ option.path }}" {% if option.selected %}selected{% endif %}>{{ option.label }}</option>
+                                {% endfor %}
+                            {% else %}
+                                <option value="">No runs found</option>
+                            {% endif %}
+                        </select>
+                    </div>
+
+                    {% if sft_config %}
+                    <details class="run-config-expander">
+                        <summary class="run-config-summary">Resolved Config YAML</summary>
+                        <div class="run-config-body">
+                            <div class="run-config-toolbar">
+                                <div class="run-config-path">{{ sft_config.path }}</div>
+                                <button type="button" class="copy-button" data-copy-target="run-config-copy" data-copy-label="Resolved Config YAML">Copy</button>
+                            </div>
+                            <pre id="run-config-copy" class="run-config-content">{{ sft_config.text }}</pre>
+                        </div>
+                    </details>
+                    {% endif %}
+
+                    {% if selected_problem_id %}
+                    <input type="hidden" name="problem_id" value="{{ selected_problem_id }}">
+                    {% endif %}
+                    {% if selected_corpus_id %}
+                    <input type="hidden" name="corpus_id" value="{{ selected_corpus_id }}">
+                    {% endif %}
+                    {% if selected_trace_id %}
+                    <input type="hidden" name="trace_id" value="{{ selected_trace_id }}">
+                    {% endif %}
+                    {% if selected_diff_trace_id %}
+                    <input type="hidden" name="diff_trace_id" value="{{ selected_diff_trace_id }}">
+                    {% endif %}
+
+                </form>
+            </section>
+        </div>
+        {% endif %}
+
+        <div class="content-stack">
+                <section class="overview-section">
+                    <div class="overview-header">
+                        <div class="overview-header-spacer" aria-hidden="true"></div>
+                        <div class="overview-title">{% if view_mode == "tokenizer" %}Tokenizer{% elif view_mode == "trace" %}Trace Library{% else %}Problems{% endif %}</div>
+                        <div class="overview-header-actions">
+                            {% if active_workspace == "evaluation" %}
+                            <div class="view-mode-toggle">
+                                {% for link in evaluation_view_links %}
+                                <a
+                                    class="view-mode-link{% if link.active %} active{% endif %}{% if link.disabled %} disabled{% endif %}"
+                                    href="{{ link.href }}"
+                                    {% if link.disabled %}aria-disabled="true"{% endif %}
+                                >{{ link.label }}</a>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% if view_mode == "analyze" %}
+                    <div class="overview-secondary-controls">
+                        <form class="overview-inline-form" method="get">
+                            <input type="hidden" name="data_root" value="{{ data_root_input }}">
+                            {% if problem_file_input %}
+                            <input type="hidden" name="problem_file" value="{{ problem_file_input }}">
+                            {% endif %}
+                            <input type="hidden" name="result_roots" value="{{ result_roots_input }}">
+                            <input type="hidden" name="query" value="{{ query }}">
+                            <input type="hidden" name="status" value="{{ status_filter }}">
+                            <input type="hidden" name="view_mode" value="{{ view_mode }}">
+                            <input type="hidden" name="page" value="1">
+                            <input type="hidden" name="result_dir" value="{{ selected_result_dir }}">
+                            {% if selected_problem_id %}
+                            <input type="hidden" name="problem_id" value="{{ selected_problem_id }}">
+                            {% endif %}
+                            <div class="overview-inline-fields">
+                                <div class="field field-inline">
+                                    <label for="analyze_focus">Focus</label>
+                                    <select id="analyze_focus" name="analyze_focus" onchange="this.form.submit()">
+                                        {% for option in analyze_focus_options %}
+                                        <option value="{{ option.value }}" {% if analyze_focus == option.value %}selected{% endif %}>{{ option.label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    {% endif %}
+                    {% if view_mode != "tokenizer" %}
+                    <div class="stats">
+                        Total {{ problem_count_total }} / Filtered {{ problem_count_filtered }} / Shown {{ problem_count_visible }}
+                    </div>
+                    {% endif %}
+                    {% if view_mode != "tokenizer" and view_mode != "trace" %}
+                    <div class="stats-accuracy">
+                        {% if view_mode == "corpus" %}
+                        <div class="accuracy-pill corpus-token-sum">Corpus Output Tokens {{ corpus_output_token_sum_label }}</div>
+                        {% else %}
+                        <div class="accuracy-pill">{% if compare_mode %}Focus Accuracy{% else %}Visible Accuracy{% endif %} {{ filtered_accuracy_label }}</div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    {% if view_mode == "analyze" or view_mode == "corpus" %}
+                    <div class="pagination-bar">
+                        <div class="page-range-label">{{ page_state.start_index }}-{{ page_state.end_index }} / {{ page_state.total_count }}</div>
+                        <div class="pagination">
+                            {% for link in page_links %}
+                            <a class="pagination-link{% if link.active %} active{% endif %}{% if link.disabled %} disabled{% endif %}" href="{{ link.href }}">{{ link.label }}</a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if view_mode == "grid" %}
+                    <div class="legend">
+                        {% if compare_mode %}
+                        <div class="legend-item"><div class="legend-box" style="background:#2ecc71; border-color:#27ae60"></div><span>Both Correct</span></div>
+                        <div class="legend-item"><div class="legend-box" style="background:#3498db; border-color:#1d4ed8"></div><span>Target Only Correct</span></div>
+                        <div class="legend-item"><div class="legend-box" style="background:#e74c3c; border-color:#b91c1c"></div><span>Baseline Only Correct</span></div>
+                        <div class="legend-item"><div class="legend-box" style="background:#ecf0f1; border-color:#bdc3c7"></div><span>Both Wrong</span></div>
+                        {% else %}
+                        <div class="legend-item"><div class="legend-box" style="background:#2ecc71; border-color:#27ae60"></div><span>Solved</span></div>
+                        <div class="legend-item"><div class="legend-box" style="background:#f1c40f; border-color:#d4ac0d"></div><span>Partially Solved</span></div>
+                        <div class="legend-item"><div class="legend-box" style="background:#ecf0f1; border-color:#bdc3c7"></div><span>Unsolved</span></div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    {% if view_mode == "tokenizer" %}
+                        <div
+                            id="tokenizer-panel"
+                            class="tokenizer-panel"
+                            data-tokenize-path="{{ tokenizer_state.tokenize_path }}"
+                            data-context-limit="{{ tokenizer_state.context_limit }}"
+                        >
+                            <div class="tokenizer-toolbar">
+                                <div class="tokenizer-model">
+                                    <span>{{ tokenizer_state.model_name }}</span>
+                                    <span>Context {{ tokenizer_state.context_limit }}</span>
+                                </div>
+                                <div class="tokenizer-actions">
+                                    <button type="button" class="tokenizer-action" id="tokenizer-clear">Clear</button>
+                                    <button type="button" class="tokenizer-action" id="tokenizer-example">Example</button>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label for="tokenizer-input">Text</label>
+                                <textarea id="tokenizer-input" class="tokenizer-input" spellcheck="false"></textarea>
+                            </div>
+                            <div id="tokenizer-result-panel" class="tokenizer-result-panel">
+                                <div class="tokenizer-stats">
+                                    <div class="tokenizer-stat">
+                                        <span class="tokenizer-stat-label">Tokens</span>
+                                        <span class="tokenizer-stat-value" id="tokenizer-token-count">0</span>
+                                    </div>
+                                    <div class="tokenizer-stat">
+                                        <span class="tokenizer-stat-label">Characters</span>
+                                        <span class="tokenizer-stat-value" id="tokenizer-character-count">0</span>
+                                    </div>
+                                    <div class="tokenizer-stat">
+                                        <span class="tokenizer-stat-label">Context</span>
+                                        <span class="tokenizer-stat-value" id="tokenizer-context-usage">0.0%</span>
+                                    </div>
+                                </div>
+                                <div class="tokenizer-context-bar" aria-hidden="true">
+                                    <div class="tokenizer-context-fill" id="tokenizer-context-fill"></div>
+                                </div>
+                                <div id="tokenizer-status" class="tokenizer-status"></div>
+                                <div id="tokenizer-preview" class="tokenizer-preview"></div>
+                            </div>
+                        </div>
+                    {% elif view_mode == "trace" %}
+                        {% if trace_rows %}
+                        <div class="trace-select-panel">
+                            <form class="trace-select-form" method="get">
+                                <input type="hidden" name="data_root" value="{{ data_root_input }}">
+                                {% if problem_file_input %}
+                                <input type="hidden" name="problem_file" value="{{ problem_file_input }}">
+                                {% endif %}
+                                <input type="hidden" name="result_roots" value="{{ result_roots_input }}">
+                                <input type="hidden" name="query" value="{{ query }}">
+                                <input type="hidden" name="status" value="{{ status_filter }}">
+                                <input type="hidden" name="view_mode" value="trace">
+                                <input type="hidden" name="analyze_focus" value="{{ analyze_focus }}">
+                                <input type="hidden" name="page" value="1">
+                                {% if selected_result_dir %}
+                                <input type="hidden" name="result_dir" value="{{ selected_result_dir }}">
+                                {% endif %}
+                                {% for path in selected_compare_result_dirs %}
+                                <input type="hidden" name="compare_result_dirs" value="{{ path }}">
+                                {% endfor %}
+                                {% if selected_focus_result_dir %}
+                                <input type="hidden" name="focus_result_dir" value="{{ selected_focus_result_dir }}">
+                                {% endif %}
+                                <div class="trace-select-grid">
+                                    <div class="field field-inline">
+                                        <label for="trace-current-select">Current Trace</label>
+                                        <select id="trace-current-select" name="trace_id" onchange="this.form.submit()">
+                                            {% for row in trace_rows %}
+                                            <option value="{{ row.trace_id }}" {% if row.selected %}selected{% endif %}>{{ row.trace_id }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="field field-inline">
+                                        <label for="trace-diff-select">Base Trace</label>
+                                        <select id="trace-diff-select" name="diff_trace_id" onchange="this.form.submit()">
+                                            <option value="">No diff</option>
+                                            {% for row in trace_rows %}
+                                            <option value="{{ row.trace_id }}" {% if row.diff_selected %}selected{% endif %}>{{ row.trace_id }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        {% else %}
+                        <div class="empty-list">
+                            <div class="empty-item">No traces found under docs/trace.</div>
+                        </div>
+                        {% endif %}
+                    {% elif view_mode == "analyze" %}
+                        {% if analyze_rows %}
+                        <div class="analyze-table-wrapper">
+                            <table class="analyze-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Type</th>
+                                        <th>Output Tokens</th>
+                                        <th>GT</th>
+                                        <th>Pred</th>
+                                        <th>Status</th>
+                                        <th>Min Logprob</th>
+                                        <th>Worst Token</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for row in analyze_rows %}
+                                    <tr class="analyze-row{% if row.selected %} selected{% endif %}" data-problem-id="{{ row.id }}" data-status="{{ row.status }}">
+                                        <td data-label="ID">
+                                            <a class="problem-link analyze-problem-link" href="?problem_id={{ row.id }}">{{ row.id }}<span class="prompt-preview">{{ row.prompt }}</span></a>
+                                        </td>
+                                        <td data-label="Type">{{ row.puzzle_display_label }}</td>
+                                        <td class="token-count-number" data-label="Output Tokens">{{ row.output_token_count_label }}</td>
+                                        <td data-label="GT">{{ row.ground_truth }}</td>
+                                        <td data-label="Pred">{{ row.prediction or "-" }}</td>
+                                        <td data-label="Status"><span class="analyze-status-pill status-{{ row.status }}">{{ row.status_label }}</span></td>
+                                        <td data-label="Min Logprob" class="analyze-number">{{ row.completion_min_logprob_label }}</td>
+                                        <td data-label="Worst Token" class="analyze-token" title="{{ row.worst_token_logprob_label }}">{{ row.worst_token_text }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="empty-list">
+                            <div class="empty-item">No problems to display. Check the selected run or filters.</div>
+                        </div>
+                        {% endif %}
+                    {% elif view_mode == "corpus" %}
+                        {% if corpus_rows %}
+                        <div class="corpus-table-wrapper">
+                            <table class="corpus-table">
+                                <thead>
+                                    <tr>
+                                        <th>Source ID</th>
+                                        <th>Type</th>
+                                        <th>Output Tokens</th>
+                                        <th>GT</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for row in corpus_rows %}
+                                    <tr class="corpus-row{% if row.selected %} selected{% endif %}" data-corpus-id="{{ row.corpus_id }}">
+                                        <td data-label="Source ID">
+                                            <a class="corpus-source-link" href="{{ row.href }}">{{ row.source_id or "-" }}<span class="prompt-preview">{{ row.prompt }}</span></a>
+                                        </td>
+                                        <td data-label="Type">{{ row.puzzle_display_label }}</td>
+                                        <td class="token-count-number" data-label="Output Tokens">{{ row.output_token_count_label }}</td>
+                                        <td data-label="GT">{{ row.answer }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="empty-list">
+                            <div class="empty-item">No problems to display. Check the selected run or filters.</div>
+                        </div>
+                        {% endif %}
+                    {% else %}
+                        {% if overview_groups %}
+                        <div class="dataset-groups">
+                            {% for group in overview_groups %}
+                            <div class="dataset-group">
+                                <div class="dataset-header">
+                                    <div class="dataset-label">{{ group.label }} ({{ group.count }})</div>
+                                    <div class="dataset-stats">
+                                        {% if group.compare_mode %}
+                                        <span class="dataset-stat">Target Only {{ group.num_target_only_correct }}</span>
+                                        <span class="dataset-stat">Baseline Only {{ group.num_baseline_only_correct }}</span>
+                                        <span class="dataset-stat">Both Correct {{ group.num_both_correct }}</span>
+                                        <span class="dataset-stat">Both Wrong {{ group.num_both_wrong }}</span>
+                                        <span class="dataset-stat">Accuracy {{ group.accuracy_label }}</span>
+                                        {% else %}
+                                        <span class="dataset-stat">Solved {{ group.num_solved }}</span>
+                                        <span class="dataset-stat">Unsolved {{ group.num_unsolved }}</span>
+                                        <span class="dataset-stat">Accuracy {{ group.accuracy_label }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% if group.subgroups %}
+                                <div class="dataset-subgroups">
+                                    {% for subgroup in group.subgroups %}
+                                    <div class="dataset-subgroup">
+                                        <div class="dataset-subgroup-header">
+                                            <div class="dataset-subgroup-label">{{ subgroup.label }} ({{ subgroup.count }})</div>
+                                            <div class="dataset-stats">
+                                                {% if subgroup.compare_mode %}
+                                                <span class="dataset-stat">Target Only {{ subgroup.num_target_only_correct }}</span>
+                                                <span class="dataset-stat">Baseline Only {{ subgroup.num_baseline_only_correct }}</span>
+                                                <span class="dataset-stat">Both Correct {{ subgroup.num_both_correct }}</span>
+                                                <span class="dataset-stat">Both Wrong {{ subgroup.num_both_wrong }}</span>
+                                                <span class="dataset-stat">Accuracy {{ subgroup.accuracy_label }}</span>
+                                                {% else %}
+                                                <span class="dataset-stat">Solved {{ subgroup.num_solved }}</span>
+                                                <span class="dataset-stat">Unsolved {{ subgroup.num_unsolved }}</span>
+                                                <span class="dataset-stat">Accuracy {{ subgroup.accuracy_label }}</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <div class="problem-grid">
+                                            {% for row in subgroup.problem_items %}
+                                            <a
+                                                class="problem-box status-{{ row.problem_status }}{% if row.selected %} selected{% endif %}"
+                                                href="?problem_id={{ row.id }}"
+                                                data-problem-id="{{ row.id }}"
+                                                title="{{ row.id }} / {{ row.puzzle_display_label }} / {{ row.problem_status_label }}"
+                                            ></a>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                {% else %}
+                                <div class="problem-grid">
+                                    {% for row in group.problem_items %}
+                                    <a
+                                        class="problem-box status-{{ row.problem_status }}{% if row.selected %} selected{% endif %}"
+                                        href="?problem_id={{ row.id }}"
+                                        data-problem-id="{{ row.id }}"
+                                        title="{{ row.id }} / {{ row.puzzle_label }} / {{ row.problem_status_label }}"
+                                    ></a>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="empty-list">
+                            <div class="empty-item">No problems to display. Check the selected run or filters.</div>
+                        </div>
+                        {% endif %}
+                    {% endif %}
+                </section>
+
+                <section
+                    id="{% if view_mode == 'corpus' %}corpus-detail-panel{% elif view_mode == 'trace' %}trace-detail-panel{% else %}problem-detail-panel{% endif %}"
+                    class="detail-overlay{% if (view_mode == 'corpus' and corpus_detail) or (view_mode == 'trace') or detail %} visible{% endif %}"
+                    aria-live="polite"
+                >
+                    {% if view_mode == "corpus" %}
+                    {% with detail=corpus_detail %}
+                    {% include "corpus_detail.html" %}
+                    {% endwith %}
+                    {% elif view_mode == "trace" %}
+                    {% include "trace_detail.html" %}
+                    {% else %}
+                    {% include "problem_detail.html" %}
+                    {% endif %}
+                </section>
+        </div>
+    </div>
+
+    <script id="problem-link-state" type="application/json">{{ problem_link_state | tojson }}</script>
+    <script>
+        const detailPanel = document.getElementById("problem-detail-panel");
+        const problemLinks = Array.from(document.querySelectorAll(".problem-box[data-problem-id], .analyze-row[data-problem-id]"));
+        const problemLinkStateNode = document.getElementById("problem-link-state");
+        const problemLinkState = problemLinkStateNode ? JSON.parse(problemLinkStateNode.textContent) : null;
+
+        function buildProblemUrl(path, problemId) {
+            if (!problemLinkState) {
+                return "";
+            }
+            const params = new URLSearchParams(problemLinkState.query_params || []);
+            if (problemId) {
+                params.set("problem_id", problemId);
+            }
+            const queryString = params.toString();
+            return queryString ? `${path}?${queryString}` : path;
+        }
+
+        function resolveAppEndpointCandidates(path) {
+            if (!path || path.startsWith("/") || /^[a-z][a-z0-9+.-]*:/i.test(path)) {
+                return [path];
+            }
+            const pathname = window.location.pathname || "/";
+            const basePath = pathname.endsWith("/") ? pathname : `${pathname}/`;
+            const prefixedPath = `${window.location.origin}${basePath}${path}`;
+            const rootPath = `${window.location.origin}/${path}`;
+            return Array.from(new Set([prefixedPath, rootPath]));
+        }
+
+        async function fetchAppEndpoint(path, options) {
+            const candidates = resolveAppEndpointCandidates(path);
+            let lastResponse = null;
+            for (const candidate of candidates) {
+                const response = await fetch(candidate, options);
+                if (!response.ok && (response.status === 404 || response.status === 405)) {
+                    lastResponse = response;
+                    continue;
+                }
+                return response;
+            }
+            return lastResponse;
+        }
+
+        for (const link of problemLinks) {
+            const problemId = link.dataset.problemId || "";
+            const viewUrl = buildProblemUrl(problemLinkState?.view_path || "/", problemId);
+            if (!viewUrl) {
+                continue;
+            }
+            if (link instanceof HTMLAnchorElement) {
+                link.href = viewUrl;
+            }
+        }
+
+        function setActiveProblemLink(problemId) {
+            for (const link of problemLinks) {
+                link.classList.toggle("selected", link.dataset.problemId === problemId);
+            }
+        }
+
+        async function loadProblemDetail(link) {
+            if (!detailPanel) {
+                return;
+            }
+            const problemId = link.dataset.problemId || "";
+            const detailUrl = buildProblemUrl(problemLinkState?.detail_path || "/problem-detail", problemId);
+            const viewUrl = buildProblemUrl(problemLinkState?.view_path || "/", problemId);
+            if (!detailUrl) {
+                return;
+            }
+
+            detailPanel.setAttribute("aria-busy", "true");
+            detailPanel.classList.add("visible");
+            try {
+                const response = await fetchAppEndpoint(detailUrl, {
+                    headers: {
+                        "X-Requested-With": "fetch",
+                    },
+                });
+                if (!response.ok) {
+                    if (viewUrl) {
+                        window.location.href = viewUrl;
+                    }
+                    return;
+                }
+                detailPanel.innerHTML = await response.text();
+                detailPanel.removeAttribute("aria-busy");
+                setActiveProblemLink(problemId);
+                if (viewUrl) {
+                    window.history.pushState({ problemId }, "", viewUrl);
+                }
+            } catch (error) {
+                detailPanel.removeAttribute("aria-busy");
+                if (viewUrl) {
+                    window.location.href = viewUrl;
+                }
+            }
+        }
+
+        for (const link of problemLinks) {
+            link.addEventListener("click", (event) => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+                    return;
+                }
+                event.preventDefault();
+                loadProblemDetail(link);
+            });
+        }
+
+        function setCopyButtonState(button, label, className) {
+            button.textContent = label;
+            button.classList.toggle("copied", className === "copied");
+            window.setTimeout(() => {
+                button.textContent = "Copy";
+                button.classList.remove("copied");
+            }, 1200);
+        }
+
+        async function writeClipboardText(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(text);
+                return;
+            }
+            const textarea = document.createElement("textarea");
+            textarea.value = text;
+            textarea.setAttribute("readonly", "");
+            textarea.style.position = "fixed";
+            textarea.style.top = "-1000px";
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand("copy");
+            document.body.removeChild(textarea);
+        }
+
+        document.addEventListener("click", async (event) => {
+            const button = event.target.closest(".copy-button[data-copy-target]");
+            if (!button) {
+                return;
+            }
+            const targetId = button.dataset.copyTarget || "";
+            const target = document.getElementById(targetId);
+            if (!target) {
+                return;
+            }
+            const text = target.textContent || "";
+            try {
+                await writeClipboardText(text);
+                setCopyButtonState(button, "Copied", "copied");
+            } catch (error) {
+                setCopyButtonState(button, "Failed", "failed");
+            }
+        });
+
+        function renderTokenPreview(previewNode, tokens) {
+            previewNode.replaceChildren();
+            if (!tokens.length) {
+                const empty = document.createElement("span");
+                empty.className = "subtle";
+                empty.textContent = "No tokens";
+                previewNode.appendChild(empty);
+                return;
+            }
+            for (const token of tokens) {
+                const item = document.createElement("span");
+                item.className = `tokenizer-token token-color-${Number(token.index || 0) % 4}`;
+                item.title = `#${token.index} id ${token.token_id}`;
+                item.textContent = String(token.text || "");
+                previewNode.appendChild(item);
+            }
+        }
+
+        function renderTokenPayload(payload, nodes) {
+            const ratio = Number(payload.context_usage_ratio || 0);
+            const percent = Math.min(100, Math.max(0, ratio * 100));
+            nodes.tokenCount.textContent = String(payload.token_count || 0);
+            nodes.characterCount.textContent = String(payload.character_count || 0);
+            nodes.contextUsage.textContent = `${percent.toFixed(1)}%`;
+            nodes.contextFill.style.width = `${percent.toFixed(1)}%`;
+            renderTokenPreview(nodes.preview, payload.display_tokens || payload.tokens || []);
+        }
+
+        const tokenizerPanel = document.getElementById("tokenizer-panel");
+        if (tokenizerPanel) {
+            const tokenizerInput = document.getElementById("tokenizer-input");
+            const tokenCountNode = document.getElementById("tokenizer-token-count");
+            const characterCountNode = document.getElementById("tokenizer-character-count");
+            const contextUsageNode = document.getElementById("tokenizer-context-usage");
+            const contextFillNode = document.getElementById("tokenizer-context-fill");
+            const tokenPreviewNode = document.getElementById("tokenizer-preview");
+            const statusNode = document.getElementById("tokenizer-status");
+            const clearButton = document.getElementById("tokenizer-clear");
+            const exampleButton = document.getElementById("tokenizer-example");
+            const tokenizePath = tokenizerPanel.dataset.tokenizePath || "tokenize";
+            const contextLimit = Number.parseInt(tokenizerPanel.dataset.contextLimit || "7680", 10);
+            const exampleText = "Please put your final answer inside `\\boxed{}`. For example: `\\boxed{your answer}`";
+            let tokenizerTimer = null;
+            let tokenizerAbortController = null;
+
+            function setTokenizerStatus(message, isError) {
+                statusNode.textContent = message || "";
+                statusNode.classList.toggle("error", Boolean(isError));
+            }
+
+            function renderTokenizerPayload(payload) {
+                renderTokenPayload(payload, {
+                    tokenCount: tokenCountNode,
+                    characterCount: characterCountNode,
+                    contextUsage: contextUsageNode,
+                    contextFill: contextFillNode,
+                    preview: tokenPreviewNode,
+                });
+                setTokenizerStatus("", false);
+            }
+
+            function renderTokenizerPreview(tokens) {
+                renderTokenPreview(tokenPreviewNode, tokens);
+            }
+
+            function renderEmptyTokenizerState() {
+                renderTokenizerPayload({
+                    token_count: 0,
+                    character_count: tokenizerInput.value.length,
+                    context_limit: contextLimit,
+                    context_usage_ratio: 0,
+                    tokens: [],
+                });
+            }
+
+            async function updateTokenizer() {
+                const text = tokenizerInput.value || "";
+                if (tokenizerAbortController) {
+                    tokenizerAbortController.abort();
+                }
+                if (!text) {
+                    renderEmptyTokenizerState();
+                    return;
+                }
+                tokenizerAbortController = new AbortController();
+                setTokenizerStatus("Loading...", false);
+                try {
+                    const response = await fetchAppEndpoint(tokenizePath, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify({ text }),
+                        signal: tokenizerAbortController.signal,
+                    });
+                    if (!response.ok) {
+                        let message = "Tokenizer unavailable";
+                        try {
+                            const errorPayload = await response.json();
+                            message = errorPayload.detail || message;
+                        } catch (error) {
+                            message = response.statusText || message;
+                        }
+                        throw new Error(message);
+                    }
+                    renderTokenizerPayload(await response.json());
+                } catch (error) {
+                    if (error && error.name === "AbortError") {
+                        return;
+                    }
+                    setTokenizerStatus(error && error.message ? error.message : "Tokenizer unavailable", true);
+                }
+            }
+
+            function scheduleTokenizerUpdate() {
+                if (tokenizerTimer) {
+                    window.clearTimeout(tokenizerTimer);
+                }
+                tokenizerTimer = window.setTimeout(updateTokenizer, 180);
+            }
+
+            tokenizerInput.addEventListener("input", scheduleTokenizerUpdate);
+            clearButton.addEventListener("click", () => {
+                tokenizerInput.value = "";
+                renderEmptyTokenizerState();
+                tokenizerInput.focus();
+            });
+            exampleButton.addEventListener("click", () => {
+                tokenizerInput.value = exampleText;
+                updateTokenizer();
+                tokenizerInput.focus();
+            });
+            renderEmptyTokenizerState();
+        }
+
+        const traceTokenizerPanel = document.getElementById("trace-tokenizer-panel");
+        if (traceTokenizerPanel) {
+            const traceTokenTextNode = document.getElementById("trace-token-text");
+            const traceStatusNode = document.getElementById("trace-token-status");
+            const traceTokenizePath = traceTokenizerPanel.dataset.tokenizePath || "tokenize";
+            const traceContextLimit = Number.parseInt(traceTokenizerPanel.dataset.contextLimit || "7680", 10);
+            const traceNodes = {
+                tokenCount: document.getElementById("trace-token-count"),
+                characterCount: document.getElementById("trace-character-count"),
+                contextUsage: document.getElementById("trace-context-usage"),
+                contextFill: document.getElementById("trace-context-fill"),
+                preview: document.getElementById("trace-token-preview"),
+            };
+
+            function setTraceTokenStatus(message, isError) {
+                traceStatusNode.textContent = message || "";
+                traceStatusNode.classList.toggle("error", Boolean(isError));
+            }
+
+            function readTraceTokenText() {
+                if (!traceTokenTextNode) {
+                    return "";
+                }
+                try {
+                    return JSON.parse(traceTokenTextNode.textContent || "\"\"");
+                } catch (error) {
+                    return "";
+                }
+            }
+
+            async function updateTraceTokens() {
+                const text = readTraceTokenText();
+                if (!text) {
+                    renderTokenPayload({
+                        token_count: 0,
+                        character_count: 0,
+                        context_limit: traceContextLimit,
+                        context_usage_ratio: 0,
+                        tokens: [],
+                    }, traceNodes);
+                    return;
+                }
+                setTraceTokenStatus("Loading...", false);
+                try {
+                    const response = await fetchAppEndpoint(traceTokenizePath, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify({ text }),
+                    });
+                    if (!response.ok) {
+                        let message = "Tokenizer unavailable";
+                        try {
+                            const errorPayload = await response.json();
+                            message = errorPayload.detail || message;
+                        } catch (error) {
+                            message = response.statusText || message;
+                        }
+                        throw new Error(message);
+                    }
+                    renderTokenPayload(await response.json(), traceNodes);
+                    setTraceTokenStatus("", false);
+                } catch (error) {
+                    setTraceTokenStatus(error && error.message ? error.message : "Tokenizer unavailable", true);
+                }
+            }
+
+            renderTokenPayload({
+                token_count: 0,
+                character_count: readTraceTokenText().length,
+                context_limit: traceContextLimit,
+                context_usage_ratio: 0,
+                tokens: [],
+            }, traceNodes);
+            updateTraceTokens();
+        }
+    </script>
+</body>
+</html>

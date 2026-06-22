@@ -1,0 +1,10 @@
+_target_: nvidia_nemotron_model_reasoning_challenge.eval.SolverLogTemplateConfig
+template_path: null
+puzzle_type_template_paths:
+  bit_manipulation: configs/eval/log_templates/solver_trace/bit_manipulation.j2
+  numeral_system: configs/eval/log_templates/solver_trace/numeral_system.j2
+  physics_gravity: configs/eval/log_templates/solver_trace/physics_gravity.j2
+  equation_transformation: configs/eval/log_templates/solver_trace/equation_transformation.j2
+  text_cipher: configs/eval/log_templates/solver_trace/text_cipher.j2
+  unit_conversion: configs/eval/log_templates/solver_trace/unit_conversion.j2
+variables: {}

@@ -1,0 +1,36 @@
+# @package _global_
+# 目的: 046 と同じ text_cipher THK reasoning + full expert + no lm_head 条件を、remote adapter semantics のまま packed MoE fastpath で学習する。
+defaults:
+  - override /data: generated_025_text_cipher_thk_reasoning
+  - override /model: nemotron_30b_unsloth
+  - override /trainer: unsloth
+  - _self_
+
+experiment_name: 047_remote_packed_full_experts_no_lm_head_from_046
+
+model:
+  remote_moe_fastpath: packed_lora
+  remote_moe_fastpath_validate: false
+
+trainer:
+  per_device_train_batch_size: 1
+  per_device_eval_batch_size: 1
+  gradient_accumulation_steps: 16
+  num_train_epochs: 2.0
+  learning_rate: 1.0e-4
+  max_length: 8192
+
+lora:
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - in_proj
+    - out_proj
+    - up_proj
+    - down_proj
+    - gate_proj
+  target_parameters:
+    - experts.up_proj
+    - experts.down_proj

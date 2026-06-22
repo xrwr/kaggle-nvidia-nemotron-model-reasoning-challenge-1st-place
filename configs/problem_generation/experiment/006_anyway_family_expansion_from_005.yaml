@@ -1,0 +1,66 @@
+# @package _global_
+defaults:
+  - /problem_type@problem_types.bit_manipulation: bit_manipulation
+  - /problem_type@problem_types.equation_transformation_numeric: equation_transformation
+  - /problem_type@problem_types.equation_transformation_pure_symbol_join: equation_transformation
+  - /problem_type@problem_types.equation_transformation_pure_symbol: equation_transformation
+
+name: 006_anyway_family_expansion_from_005
+output_dir: outputs/problem_generation/${name}
+dataset_dir: data/problem_generation/${name}
+problem_type_order:
+  - text_cipher
+  - bit_manipulation
+  - equation_transformation_numeric
+  - equation_transformation_pure_symbol_join
+  - equation_transformation_pure_symbol
+problem_types:
+  text_cipher:
+    prior_path: configs/problem_generation/prior/text_cipher_v001.yaml
+    train_source_file: data/nvidia-nemotron-model-reasoning-challenge/train.csv
+    generate_count: 5000
+    max_attempts: 2048
+    example_candidate_pool_size: 256
+    random_seed: 19
+  bit_manipulation:
+    prior_path: configs/problem_generation/prior/bit_manipulation_v001.yaml
+    train_source_file: data/nvidia-nemotron-model-reasoning-challenge/train.csv
+    require_solver_consistency: false
+    difficulty_prior:
+      "1": 145
+      "2": 1427
+    generate_count: 20000
+    max_attempts: 256
+    random_seed: 23
+  equation_transformation_numeric:
+    generator_key: numeric
+    prior_path: outputs/problem_generation/002_equation_transformation_numeric_prior_from_002/prior.yaml
+    train_source_file: data/nvidia-nemotron-model-reasoning-challenge/train.csv
+    difficulty_prior:
+      simple: 4
+      complex: 1
+      no_local_evidence: 1
+    generate_count: 5000
+    max_attempts: 256
+    random_seed: 29
+  equation_transformation_pure_symbol_join:
+    generator_key: pure_symbol_join
+    prior_path: outputs/problem_generation/002_equation_transformation_numeric_prior_from_002/prior.yaml
+    train_source_file: data/nvidia-nemotron-model-reasoning-challenge/train.csv
+    difficulty_prior:
+      simple: 4
+      no_local_evidence: 1
+    generate_count: 2500
+    max_attempts: 512
+    random_seed: 31
+  equation_transformation_pure_symbol:
+    generator_key: pure_symbol
+    prior_path: outputs/problem_generation/002_equation_transformation_numeric_prior_from_002/prior.yaml
+    train_source_file: data/nvidia-nemotron-model-reasoning-challenge/train.csv
+    difficulty_prior:
+      simple: 4
+      complex: 1
+      no_local_evidence: 1
+    generate_count: 2500
+    max_attempts: 256
+    random_seed: 37

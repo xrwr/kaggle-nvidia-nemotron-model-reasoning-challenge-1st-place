@@ -1,0 +1,12 @@
+defaults:
+  - data: default
+  - eval: default
+  - hydra: default
+  - model: nemotron_30b
+  - lora: default
+  - trainer: default
+  - wandb: default
+  - _self_
+  - experiment: null
+
+experiment_name: null

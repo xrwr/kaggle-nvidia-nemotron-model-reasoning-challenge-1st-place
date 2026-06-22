@@ -1,0 +1,7 @@
+defaults:
+  - default
+  - _self_
+
+train_dir: data/generated/053_equation_symbolic_prefix_current_10k_train_symbols/train
+eval_dir: data/generated/053_equation_symbolic_prefix_current_10k_train_symbols/val
+subset_names: null

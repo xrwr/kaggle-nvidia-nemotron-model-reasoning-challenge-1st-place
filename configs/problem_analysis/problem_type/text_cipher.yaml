@@ -1,0 +1,3 @@
+_target_: nvidia_nemotron_model_reasoning_challenge.problem_analysis.config.ProblemAnalysisProblemTypeConfig
+problem_type: text_cipher
+max_top_words: null

@@ -1,0 +1,67 @@
+# @package _global_
+# 目的: 076 と同じ symbolic exhaustive_u4 v2 30k dataset を Qwen3.5 4B で SFT し、
+# 後続の GRPO smoke test 用 seed adapter として使えるかを確認する。
+defaults:
+  - override /data: generated_064_equation_symbolic_exhaustive_u4_v2_30k_join10_train_symbols
+  - override /model: qwen3_5_4b
+  - override /trainer: default
+  - _self_
+
+experiment_name: 078_equation_symbolic_exhaustive_u4_v2_qwen3_5_4b_from_076
+
+eval:
+  enabled: true
+  model_name: qwen3_5_4b
+
+trainer:
+  per_device_train_batch_size: 2
+  per_device_eval_batch_size: 2
+  gradient_accumulation_steps: 8
+  num_train_epochs: 1.0
+  learning_rate: 2.0e-4
+  optim: adamw_bnb_8bit
+  max_length: 8192
+
+  logging_steps: 1
+  eval_strategy: epoch
+  load_best_model_at_end: false
+  early_stopping_patience: null
+
+  gradient_checkpointing: true
+  gradient_checkpointing_mode: unsloth
+  gradient_checkpointing_kwargs:
+    use_reentrant: false
+  torch_empty_cache_steps: 10
+  step_empty_cache_enabled: true
+  step_empty_cache_interval: 10
+  step_empty_cache_offset: 0
+
+  loss_mode: model
+  token_weighting: none
+  train_on_responses_only: true
+
+  save_strategy: steps
+  save_steps: 50
+  save_total_limit: 2
+
+  step_telemetry_enabled: true
+  step_telemetry_interval: 1
+  step_telemetry_nvidia_smi: true
+
+lora:
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - up_proj
+    - down_proj
+    - gate_proj
+  target_parameters: null
+
+wandb:
+  tags:
+    - sft
+    - lora
+    - qwen3_5
+    - grpo_seed

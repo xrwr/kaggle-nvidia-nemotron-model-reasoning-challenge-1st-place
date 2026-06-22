@@ -1,0 +1,24 @@
+# @package experiment
+
+name: 049_equation_symbolic_reducer_seen200k_min1024
+problem_file: null
+source_split_dir: data/derived/035_equation_transformation_pure_join_train_sources
+extra_train_problem_files:
+  - data/problem_generation/013_equation_transformation_pure_symbol_seen_200k_seed45/equation_transformation.jsonl
+template_name: equation_symbolic_reducer_seen200k_min1024_en_v1
+reasoning_mode: none
+max_completion_tokens: 7680
+min_completion_tokens_train: 1024
+token_overflow_mode_train: skip
+token_overflow_mode_val: simple
+problem_type_order:
+  - equation_transformation
+problem_types:
+  equation_transformation:
+    _target_: nvidia_nemotron_model_reasoning_challenge.generate.easy_reasoning.ProblemTypeConfig
+    problem_type: equation_transformation
+    template_path: configs/generate/templates/equation_transformation/trace_reasoning_symbolic_reducer_current_en_v1.j2
+    reasoning_mode: structured
+    reasoning_builder_key: symbolic_reducer
+    structured_failure_mode_train: skip
+    structured_failure_mode_val: simple

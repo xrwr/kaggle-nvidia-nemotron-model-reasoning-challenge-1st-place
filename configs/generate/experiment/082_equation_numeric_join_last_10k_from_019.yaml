@@ -1,0 +1,21 @@
+# @package experiment
+# 目的: 019 の equation numeric synthetic source へ sft/100 と同じ join_last numeric trace を 10k 件付与する。
+
+name: 082_equation_numeric_join_last_10k_from_019
+problem_file: data/problem_generation/019_synthetic_non_text_sources_from_006_008/equation_transformation_numeric.jsonl
+source_split_dir: null
+problem_file_limit: 10000
+template_name: equation_numeric_join_last_10k_from_019_en_v1
+reasoning_mode: none
+n_jobs: 16
+problem_type_order:
+  - equation_transformation
+problem_types:
+  equation_transformation:
+    _target_: nvidia_nemotron_model_reasoning_challenge.generate.easy_reasoning.ProblemTypeConfig
+    problem_type: equation_transformation
+    template_path: configs/generate/templates/equation_transformation/trace_reasoning_numeric24_prior_mode_refresh_en_v1.j2
+    reasoning_mode: structured
+    reasoning_builder_key: numeric24_prior_mode
+    numeric24_priority_profile: join_last
+    structured_failure_mode_train: trace_anyway

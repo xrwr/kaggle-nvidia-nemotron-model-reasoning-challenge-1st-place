@@ -1,0 +1,8 @@
+# @package _global_
+defaults:
+  - override /data: generated_002_simple_reasoning
+  - override /model: nemotron_30b_unsloth
+  - override /trainer: unsloth
+  - _self_
+
+experiment_name: 007_simple_reasoning_from_002

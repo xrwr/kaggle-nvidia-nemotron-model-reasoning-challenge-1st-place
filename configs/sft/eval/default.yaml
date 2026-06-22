@@ -1,0 +1,16 @@
+_target_: nvidia_nemotron_model_reasoning_challenge.sft.SftEvalConfig
+enabled: true
+data_name: null
+resume: true
+backend_name: vllm
+model_name: nemotron_30b
+prompt_name: submission_compatible
+log_name: default
+python_executable: .venv/bin/python
+convert_native_adapter_to_remote: false
+converted_adapter_dirname: adapter_remote_converted
+merge_adapter_for_vllm_eval: false
+merged_model_dirname: merged_for_vllm_eval
+merged_model_attn_implementation: eager
+merged_model_max_shard_size: 5GB
+remove_merged_model_after_eval: true

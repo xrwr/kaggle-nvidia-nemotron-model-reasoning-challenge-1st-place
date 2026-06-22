@@ -1,0 +1,29 @@
+# @package experiment
+# 目的: 066/067 と同じ 10k synthetic slice で、compact checked prefix trace の効果を比較する。
+
+name: 056_equation_symbolic_prefix_compact_checked_10k_train_symbols
+problem_file: null
+source_split_dir: data/derived/035_equation_transformation_pure_join_train_sources
+source_split_names:
+  - val
+extra_train_problem_files:
+  - data/problem_generation/014_equation_transformation_pure_symbol_seen_230k_train_symbols/equation_transformation.jsonl
+extra_train_problem_limit: 10500
+template_name: equation_symbolic_prefix_compact_checked_10k_train_symbols_en_v1
+reasoning_mode: none
+n_jobs: 16
+max_written_records_train: 10000
+max_completion_tokens: 7680
+token_overflow_mode_train: skip
+token_overflow_mode_val: simple
+problem_type_order:
+  - equation_transformation
+problem_types:
+  equation_transformation:
+    _target_: nvidia_nemotron_model_reasoning_challenge.generate.easy_reasoning.ProblemTypeConfig
+    problem_type: equation_transformation
+    template_path: configs/generate/templates/equation_transformation/trace_reasoning_symbolic_reducer_prefix_compact_checked_en_v1.j2
+    reasoning_mode: structured
+    reasoning_builder_key: symbolic_reducer_prefix
+    structured_failure_mode_train: trace_anyway
+    structured_failure_mode_val: trace_anyway

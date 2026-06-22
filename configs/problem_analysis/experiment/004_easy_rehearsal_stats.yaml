@@ -1,0 +1,13 @@
+# @package _global_
+defaults:
+  - /problem_type@problem_types.unit_conversion: unit_conversion
+  - /problem_type@problem_types.physics_gravity: physics_gravity
+  - /problem_type@problem_types.numeral_system: numeral_system
+
+name: 004_easy_rehearsal_stats
+analysis_source_file: data/nvidia-nemotron-model-reasoning-challenge/train.csv
+output_dir: outputs/problem_analysis/${name}
+problem_type_order:
+  - unit_conversion
+  - physics_gravity
+  - numeral_system

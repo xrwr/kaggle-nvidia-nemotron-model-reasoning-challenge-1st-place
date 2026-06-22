@@ -1,0 +1,9 @@
+# @package _global_
+defaults:
+  - /problem_type@problem_types.equation_transformation: equation_transformation
+
+name: 002_equation_transformation_numeric_assignment_stats
+analysis_source_file: data/nvidia-nemotron-model-reasoning-challenge/train.csv
+output_dir: outputs/problem_analysis/${name}
+problem_type_order:
+  - equation_transformation

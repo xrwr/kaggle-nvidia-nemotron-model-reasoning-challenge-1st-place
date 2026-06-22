@@ -1,0 +1,8 @@
+defaults:
+  - default
+  - _self_
+
+train_dir: data/generated/002_simple_reasoning_baseline/train
+eval_dir: data/generated/002_simple_reasoning_baseline/val
+subset_names:
+  - text_cipher

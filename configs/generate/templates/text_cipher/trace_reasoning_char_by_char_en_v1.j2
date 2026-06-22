@@ -1,0 +1,129 @@
+{%- macro render_mappings(entries) -%}
+{%- for entry in entries -%}
+{{ entry.cipher_character }}->{{ entry.plain_character }}{% if not loop.last %}, {% endif %}
+{%- endfor -%}
+{%- endmacro -%}
+
+{%- macro render_candidates(candidates) -%}
+{%- for candidate in candidates -%}
+{{ candidate }}{% if not loop.last %}, {% endif %}
+{%- endfor -%}
+{%- endmacro -%}
+
+{%- macro render_letters(letters) -%}
+{%- for letter in letters -%}
+{{ letter }}{% if not loop.last %}, {% endif %}
+{%- endfor -%}
+{%- endmacro -%}
+
+{%- macro render_words(words) -%}
+{%- for word in words -%}
+{{ word }}{% if not loop.last %}, {% endif %}
+{%- endfor -%}
+{%- endmacro -%}
+
+{%- macro render_char_steps(steps) -%}
+{%- for step in steps -%}
+- {{ step.cipher_character }} -> {{ step.plain_character }}{% if step.note is defined and step.note %} ({{ step.note }}){% endif %}{% if not loop.last %}
+
+{% endif %}
+{%- endfor -%}
+{%- endmacro -%}
+
+{%- macro render_attempt(attempt) -%}
+{%- if attempt.kind == "task_setup" -%}
+We need to decrypt the query from the example pairs. Because this is a character-level substitution task, I should keep the exact query in view while I work. {% if attempt.query_text is defined and attempt.query_text %}The exact ciphertext I need to decode is `{{ attempt.query_text }}`.{% else %}The exact ciphertext I need to decode is the final query from the prompt.{% endif %}{% if attempt.word_count is defined and attempt.word_count %} It has {{ attempt.word_count }} words{% if attempt.word_lengths is defined and attempt.word_lengths %} with lengths {{ render_words(attempt.word_lengths) }}{% endif %}, so the plaintext must keep that same structure.{% endif %} I should first recover a consistent cipher-to-plain mapping from the examples, then decode the query one word at a time, and within each word one character at a time.
+
+{%- elif attempt.kind == "example_overview" -%}
+Looking across the examples, the word lengths are preserved, repeated words recur in compatible places, and the same cipher letters behave consistently. So a simple substitution cipher is the most plausible starting point.
+
+{%- elif attempt.kind == "example_check" -%}
+Take {{ attempt.cipher_text }} -> {{ attempt.plain_text }}. The word lengths match exactly, so I can compare the letters position by position. {{ attempt.observation }}
+
+{%- elif attempt.kind == "partial_substitution_map" -%}
+From that comparison, I can record the mappings {{ render_mappings(attempt.entries) }}.
+
+{%- elif attempt.kind == "mapping_snapshot" -%}
+So far, the working cipher-to-plain map is: {{ render_mappings(attempt.entries) }}. The next step is to use this map on the exact query itself, not to jump straight to a final phrase.
+
+{%- elif attempt.kind == "query_restatement" -%}
+Before decoding, I want to restate the exact query again so I do not lose track of it: `{{ attempt.query_text }}`.{% if attempt.word_count is defined and attempt.word_count %} It has {{ attempt.word_count }} words{% if attempt.word_lengths is defined and attempt.word_lengths %} with lengths {{ render_words(attempt.word_lengths) }}{% endif %}.{% endif %}
+
+{%- elif attempt.kind == "target_constraints" -%}
+Because the query has {{ attempt.word_count }} words{% if attempt.word_lengths is defined and attempt.word_lengths %} with lengths {{ render_words(attempt.word_lengths) }}{% endif %}, any valid plaintext must keep that same structure. I should decode each word in order and keep any fully resolved words fixed.
+
+{%- elif attempt.kind == "query_application_intro" -%}
+Now I will decode the query{% if attempt.query_text is defined and attempt.query_text %} `{{ attempt.query_text }}`{% endif %} in order. For each word, I will write the relevant mappings, then the character conversions, and only then the decoded word.
+
+{%- elif attempt.kind == "target_pattern" -%}
+I do not want to rely on a one-shot decode of the full query here. The decisive step is the explicit word-by-word and character-by-character conversion below.
+
+{%- elif attempt.kind == "decoded_word" -%}
+{% if attempt.word_index is defined and attempt.word_index %}Word {{ attempt.word_index }} is `{{ attempt.cipher_word }}`.{% else %}Next word is `{{ attempt.cipher_word }}`.{% endif %}
+
+{% if attempt.relevant_entries is defined and attempt.relevant_entries %}
+Relevant mappings for this word: {{ render_mappings(attempt.relevant_entries) }}.
+{% endif %}
+
+{% if attempt.char_steps is defined and attempt.char_steps %}
+Character conversion:
+{{ render_char_steps(attempt.char_steps) }}
+{% endif %}
+
+So this word becomes `{{ attempt.result_word if attempt.result_word is defined and attempt.result_word else attempt.pattern_or_word }}`.{% if attempt.is_fully_resolved %} This word is now fixed.{% else %} Only the unresolved positions in this word may still change.{% endif %}
+
+{%- elif attempt.kind == "decoded_target_summary" -%}
+Current decode of the full query: `{{ attempt.pattern }}`. Any later step must keep the resolved words unchanged and only fill the unresolved positions.
+
+{%- elif attempt.kind == "fixed_words" -%}
+The already resolved word{% if attempt.words|length > 1 %}s{% endif %} {{ render_words(attempt.words) }} {% if attempt.words|length > 1 %}are{% else %}is{% endif %} forced by the mapping, so {% if attempt.words|length > 1 %}they{% else %}it{% endif %} should stay unchanged.
+
+{%- elif attempt.kind == "unresolved_scope" -%}
+At this point, the only unresolved part is {{ attempt.scope }}. So I should work only on that part and leave the rest of the decoded query unchanged.
+
+{%- elif attempt.kind == "unused_plain_letters" -%}
+The plaintext letters that are still unused are {{ render_letters(attempt.letters) }}.
+
+{%- elif attempt.kind == "candidate_search" -%}
+The unresolved word `{{ attempt.cipher_word }}` currently has pattern `{{ attempt.pattern }}`.{% if attempt.candidates is defined and attempt.candidates %} The candidate completions for this word are {{ render_candidates(attempt.candidates) }}.{% endif %} I should compare only these local completions while keeping the other decoded words fixed.
+
+{%- elif attempt.kind == "branch_test" -%}
+Let me test `{{ attempt.cipher_word }}` -> `{{ attempt.plain_word }}`.{% if attempt.result == "full_assignment" %} This keeps the already decoded words unchanged and gives `{{ attempt.sentence }}`.{% else %} This fails because {{ attempt.reason }}, so I should discard that branch.{% endif %}
+
+{%- elif attempt.kind == "final_choice" -%}
+{% if attempt.is_fully_determined is defined and attempt.is_fully_determined -%}
+Final decoded query: `{{ attempt.sentence }}`. This comes directly from the word-by-word conversion, so no extra guess is needed.
+{%- else -%}
+Keeping the already decoded words fixed, the remaining unresolved part is completed so that the full query becomes `{{ attempt.sentence }}`{% if attempt.reason is defined and attempt.reason %} because {{ attempt.reason }}{% endif %}.
+{%- endif %}
+
+{%- elif attempt.kind == "final_sanity_check" -%}
+Sanity check: the final plaintext keeps the same number of words as the query{% if attempt.word_lengths is defined and attempt.word_lengths %}, matches the word lengths {{ render_words(attempt.word_lengths) }}{% endif %}, and does not change any word that was already fixed by the mapping.
+
+{%- elif attempt.kind == "parse_failure" -%}
+I could not parse a valid substitution-cipher query from the prompt.
+
+{%- elif attempt.kind == "mapping_contradiction" -%}
+This interpretation cannot be right, because the induced letter mapping contradicts an earlier confirmed mapping. I should re-check the relevant alignment before continuing.
+
+{%- elif attempt.kind == "no_full_assignment" -%}
+No tested branch yields a complete and consistent plaintext for the full query.
+
+{%- elif attempt.kind == "verbatim_attempt" -%}
+{{ attempt.text }}
+
+{%- else -%}
+{{ attempt.text }}
+
+{%- endif -%}
+{%- endmacro -%}
+
+{%- if reasoning_attempts and reasoning_attempts | length > 0 -%}
+{%- for attempt in reasoning_attempts -%}
+{{ render_attempt(attempt) }}{% if not loop.last %}
+
+{% endif %}
+{%- endfor -%}
+{%- else -%}
+We need to decrypt the query from the example pairs. Because this is a character-level substitution task, I should keep the exact query in view, recover a consistent cipher-to-plain mapping from the examples, and then decode the query one word at a time and one character at a time.
+{%- endif -%}

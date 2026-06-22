@@ -1,0 +1,20 @@
+# @package experiment
+# 目的: final mixed SFT 用に、train.csv 由来 bit manipulation を boxed-consistent trace で作り直す。
+
+name: 077_bit_manipulation_traincsv_trace_consistent_from_033
+problem_file: null
+source_split_dir: data/derived/077_bit_manipulation_traincsv_sources_from_033
+template_name: bit_manipulation_traincsv_trace_consistent_from_033_en_v1
+reasoning_mode: none
+n_jobs: 16
+problem_type_order:
+  - bit_manipulation
+problem_types:
+  bit_manipulation:
+    _target_: nvidia_nemotron_model_reasoning_challenge.generate.easy_reasoning.ProblemTypeConfig
+    problem_type: bit_manipulation
+    template_path: configs/generate/templates/bit_manipulation/nemotron_reasoning_compact_stage1_dedupe_en_v1.j2
+    reasoning_mode: structured
+    reasoning_builder_key: thk_bit_compact_stage1
+    structured_failure_mode_train: trace_anyway
+    structured_failure_mode_val: simple

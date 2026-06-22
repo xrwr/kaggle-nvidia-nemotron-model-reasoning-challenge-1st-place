@@ -1,0 +1,8 @@
+defaults:
+  - default
+  - _self_
+
+train_dir: data/generated/039_bit_manipulation_hex_trace_pg003_aug_from_035/train
+eval_dir: data/generated/039_bit_manipulation_hex_trace_pg003_aug_from_035/val
+subset_names:
+  - bit_manipulation

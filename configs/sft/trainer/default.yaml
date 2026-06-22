@@ -1,0 +1,70 @@
+_target_: nvidia_nemotron_model_reasoning_challenge.sft.SftTrainerConfig
+per_device_train_batch_size: 2
+per_device_eval_batch_size: 2
+gradient_accumulation_steps: 8
+num_train_epochs: 3.0
+max_steps: -1
+learning_rate: 2.0e-5
+lr_scheduler_type: cosine
+lr_scheduler_kwargs: null
+warmup_ratio: 0.03
+weight_decay: 0.01
+max_grad_norm: 1.0
+logging_steps: 10
+save_steps: 50
+eval_steps: 50
+save_only_model: false
+save_total_limit: 2
+logging_strategy: steps
+save_strategy: steps
+eval_strategy: steps
+load_best_model_at_end: true
+metric_for_best_model: weighted_loss
+greater_is_better: false
+early_stopping_patience: 3
+early_stopping_threshold: 0.0
+gradient_checkpointing: true
+gradient_checkpointing_mode: unsloth
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+bf16: true
+fp16: false
+torch_empty_cache_steps: null
+max_length: 8192
+packing: false
+train_on_responses_only: true
+instruction_part: "<|im_start|>user\n"
+response_part: "<|im_start|>assistant\n"
+dataset_num_proc: 4
+dataloader_num_workers: 4
+dataloader_pin_memory: true
+seed: 42
+optim: adamw_bnb_8bit
+loss_mode: model
+loss_chunk_size: 512
+loss_checkpoint_chunks: true
+token_weighting: none
+infosft_p_bar: 0.93
+infosft_eps: 1.0e-6
+trace_marker_default_weight: 1.0
+trace_marker_weight: 3.0
+trace_marker_targets:
+  - step
+  - keep
+d0_branch_default_weight: 1.0
+d0_branch_weight: 3.0
+report_to:
+  - wandb
+resume_from_checkpoint: null
+auto_resume_from_checkpoint: true
+resume_force_load_adapter_checkpoint: true
+resume_verify_adapter_checkpoint: true
+resume_verify_adapter_max_tensors: 256
+step_telemetry_enabled: false
+step_telemetry_interval: 1
+step_telemetry_nvidia_smi: true
+step_telemetry_reset_peak_memory: false
+step_telemetry_moe_routing: false
+step_empty_cache_enabled: false
+step_empty_cache_interval: 0
+step_empty_cache_offset: 0

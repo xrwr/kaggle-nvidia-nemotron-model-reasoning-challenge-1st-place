@@ -1,0 +1,16 @@
+# @package _global_
+defaults:
+  - override /data: generated_009_text_cipher_confirmed_map_reasoning_text_cipher
+  - override /model: nemotron_30b_unsloth
+  - override /trainer: unsloth
+  - _self_
+
+experiment_name: 013_text_cipher_confirmed_map_reasoning_from_002
+
+trainer:
+  per_device_train_batch_size: 1
+  per_device_eval_batch_size: 1
+  gradient_accumulation_steps: 16
+  num_train_epochs: 2.0
+  learning_rate: 1.0e-4
+  max_length: 7424

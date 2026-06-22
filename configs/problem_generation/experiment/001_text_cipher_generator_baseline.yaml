@@ -1,0 +1,11 @@
+# @package _global_
+name: 001_text_cipher_generator_baseline
+analysis_source_file: null
+problem_types:
+  text_cipher:
+    prior_path: configs/problem_generation/prior/text_cipher_v001.yaml
+    train_source_file: data/nvidia-nemotron-model-reasoning-challenge/train.csv
+    generate_count: 1000
+    max_attempts: 128
+    example_candidate_pool_size: 64
+    random_seed: 7

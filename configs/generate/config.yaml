@@ -1,0 +1,35 @@
+defaults:
+  - hydra: default
+  - numeric24_priority_profile: default
+  - _self_
+  - /problem_type@experiment.problem_types.numeral_system: numeral_system
+  - /problem_type@experiment.problem_types.unit_conversion: unit_conversion
+  - /problem_type@experiment.problem_types.physics_gravity: physics_gravity
+  - /problem_type@experiment.problem_types.text_cipher: text_cipher
+  - /problem_type@experiment.problem_types.bit_manipulation: bit_manipulation
+  - /problem_type@experiment.problem_types.equation_transformation: equation_transformation
+  - experiment: null
+
+experiment:
+  _target_: nvidia_nemotron_model_reasoning_challenge.generate.easy_reasoning.GenerateExperimentConfig
+  problem_file: null
+  source_split_dir: data/splits/001_stratified
+  source_split_names: null
+  problem_file_limit: null
+  extra_train_problem_limit: null
+  dataset_output_dir: data/generated/${oc.select:experiment.name,_missing_experiment}
+  runtime_output_dir: outputs/generate/${oc.select:experiment.name,_missing_experiment}
+  schema_version: reasoning_sft_v1
+  template_name: structured_reasoning_en_v1
+  reasoning_mode: structured
+  simple_template_path: configs/generate/templates/common/simple_reasoning_en_v1.j2
+  n_jobs: 1
+  max_written_records_train: null
+  max_written_records_val: null
+  problem_type_order:
+    - numeral_system
+    - unit_conversion
+    - physics_gravity
+    - text_cipher
+    - bit_manipulation
+    - equation_transformation

@@ -1,0 +1,9 @@
+# @package _global_
+defaults:
+  - /problem_type@problem_types.bit_manipulation: bit_manipulation
+
+name: 003_bit_manipulation_family_stats
+analysis_source_file: data/nvidia-nemotron-model-reasoning-challenge/train.csv
+output_dir: outputs/problem_analysis/${name}
+problem_type_order:
+  - bit_manipulation

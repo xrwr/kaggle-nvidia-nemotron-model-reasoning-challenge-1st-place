@@ -1,0 +1,8 @@
+defaults:
+  - default
+  - _self_
+
+train_dir: data/generated/026_equation_transformation_numeric24_prior_mode_pg002_from_023/train
+eval_dir: data/generated/017_equation_transformation_numeric24_prior_mode_trace_from_016/val
+subset_names:
+  - equation_transformation

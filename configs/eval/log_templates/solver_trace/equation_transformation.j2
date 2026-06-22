@@ -1,0 +1,85 @@
+{%- if solver_key == "equation_transformation_pure_join_only" -%}
+{%- for line in lines -%}
+{{ line }}{% if not loop.last %}
+{% endif %}
+{%- endfor -%}{% if lines %}
+
+{% endif -%}
+I will now return the answer in \boxed{}
+The answer in \boxed{–} is \boxed{ {{- final_answer -}}}
+{%- else -%}
+{%- macro render_attempt(attempt) -%}
+{%- if attempt.kind == "parse_failure" -%}
+Attempt {{ attempt.attempt_number }}: Parse the equation-transformation prompt. Failed to read valid examples and a query.
+{%- elif attempt.kind == "unsupported_branch" -%}
+Attempt {{ attempt.attempt_number }}: Parse the equation-transformation prompt. Failed because this prompt does not match a supported branch.
+{%- elif attempt.kind == "select_numeric_branch" -%}
+Attempt {{ attempt.attempt_number }}: Select the numeric branch for operator {{ attempt.operator }}.
+{%- elif attempt.kind == "numeric_branch_failure" -%}
+Attempt {{ attempt.attempt_number }}: Select the numeric branch for operator {{ attempt.operator }}. Failed because no examples use this operator.
+{%- elif attempt.kind == "numeric_rule_failure" -%}
+Attempt {{ attempt.attempt_number }}: Test {{ attempt.rule_name }}. Failed on example {{ attempt.example_index }}: {{ attempt.expression }} -> {{ attempt.actual_output }}, expected {{ attempt.expected_output }}.
+{%- elif attempt.kind == "numeric_rule_summary_failure" -%}
+Attempt {{ attempt.attempt_number }}: Test {{ attempt.count }} more numeric rules, starting with {{ attempt.sample_text }}. First failure was {{ attempt.first_rule_name }} on example {{ attempt.example_index }}: {{ attempt.expression }} -> {{ attempt.actual_output }}, expected {{ attempt.expected_output }}.
+{%- elif attempt.kind == "numeric_rule_success" -%}
+Attempt {{ attempt.attempt_number }}: Test {{ attempt.rule_name }}. This matches all {{ attempt.example_count }} examples.
+{%- elif attempt.kind == "numeric_disagreement" -%}
+Attempt {{ attempt.attempt_number }}: Highest-priority numeric rules disagreed on the query output: {{ attempt.outputs | join(", ") }}.
+{%- elif attempt.kind == "numeric_apply_rule" -%}
+Attempt {{ attempt.attempt_number }}: Apply {{ attempt.rule_name }} to {{ attempt.query_text }} -> {{ attempt.prediction_text }}.
+{%- elif attempt.kind == "numeric24_query_candidates" -%}
+Attempt {{ attempt.attempt_number }}: Enumerate 24-rule candidates for query operator '{{ attempt.operator }}'. Provisional rule {{ attempt.provisional_rule_name }} -> {{ attempt.provisional_prediction }}.
+{%- elif attempt.kind == "numeric24_mode_lock" -%}
+{%- if attempt.mode_name is none -%}
+Attempt {{ attempt.attempt_number }}: Scan the other operators. No global mode lock was needed.
+{%- else -%}
+Attempt {{ attempt.attempt_number }}: Scan the other operators and lock mode = {{ attempt.mode_name }}+join.
+{%- endif -%}
+{%- elif attempt.kind == "numeric24_query_filter" -%}
+Attempt {{ attempt.attempt_number }}: Filter the query candidates by the locked mode and non-join reuse rule. Remaining rules: {{ attempt.remaining_rule_names | join(", ") }}.
+{%- elif attempt.kind == "numeric24_query_filter_fallback" -%}
+Attempt {{ attempt.attempt_number }}: No query candidate survived the global filter, so keep the provisional rule.
+{%- elif attempt.kind == "numeric24_apply_rule" -%}
+Attempt {{ attempt.attempt_number }}: Apply {{ attempt.rule_name }} to {{ attempt.query_text }} -> {{ attempt.prediction_text }}.
+{%- elif attempt.kind == "numeric24_query_presence" -%}
+Attempt {{ attempt.attempt_number }}: The question operator is{% if attempt.found_in_examples %}{% else %} not{% endif %} found in the examples. Operator '{{ attempt.operator }}'.
+{%- elif attempt.kind == "numeric24_operator_candidates" -%}
+Attempt {{ attempt.attempt_number }}: Enumerate 24-rule candidates for operator '{{ attempt.operator }}'. Compatible rules: {% for rule_name in attempt.rule_names -%}{{ rule_name }} [{{ attempt.priority_ranks[loop.index0] }}]{% if not loop.last %}, {% endif %}{%- endfor -%}.
+{%- elif attempt.kind == "numeric24_global_resolution" -%}
+Attempt {{ attempt.attempt_number }}: Resolve the prompt globally under mode/group constraints.
+{%- elif attempt.kind == "numeric24_assignment_option" -%}
+Attempt {{ attempt.attempt_number }}: Valid assignment {{ attempt.assignment_text }}. total priority rank = {{ attempt.total_priority_rank }}.
+{%- elif attempt.kind == "numeric24_assignment_choice" -%}
+Attempt {{ attempt.attempt_number }}: Select the minimum total priority rank assignment. mode = {{ attempt.mode_name }}+join. query rule = {{ attempt.query_rule_name }}.
+{%- elif attempt.kind == "restrict_same_center" -%}
+Attempt {{ attempt.attempt_number }}: Focus on the {{ attempt.example_count }} examples that use the same center symbol '{{ attempt.center_symbol }}'.
+{%- elif attempt.kind == "no_same_center_examples" -%}
+Attempt {{ attempt.attempt_number }}: No example uses the same center symbol as the query, so local rewrite inference is unavailable.
+{%- elif attempt.kind == "retrieval_test" -%}
+Attempt {{ attempt.attempt_number }}: Test {{ attempt.retrieval_label }} retrieval. {{ attempt.reason }}
+{%- elif attempt.kind == "apply_retrieved_answer" -%}
+Attempt {{ attempt.attempt_number }}: Apply the retrieved answer to {{ attempt.query_text }} -> {{ attempt.prediction_text }}.
+{%- elif attempt.kind == "template_failure" -%}
+{%- if attempt.output_position is none -%}
+Attempt {{ attempt.attempt_number }}: Try a simple rewrite rule: {{ attempt.template_text }}. Failed on example {{ attempt.example_index }} because this rule emits {{ attempt.produced_text }}, but the example output has {{ attempt.expected_text }}.
+{%- else -%}
+Attempt {{ attempt.attempt_number }}: Try a simple rewrite rule: {{ attempt.template_text }}. Failed on example {{ attempt.example_index }} at output position {{ attempt.output_position }} because {{ attempt.failure_reason_prefix }} {{ attempt.produced_text }}, but the example output has {{ attempt.expected_text }}.
+{%- endif -%}
+{%- elif attempt.kind == "template_success" -%}
+Attempt {{ attempt.attempt_number }}: Try a simple rewrite rule: {{ attempt.template_text }}. This matches all {{ attempt.example_count }} examples.
+{%- elif attempt.kind == "apply_template" -%}
+Attempt {{ attempt.attempt_number }}: Apply that rewrite rule to {{ attempt.query_text }} -> {{ attempt.prediction_text }}.
+{%- elif attempt.kind == "terminal_failure" -%}
+No tested retrieval rule or rewrite rule produced an answer.
+{%- elif attempt.kind == "verbatim_attempt" -%}
+Attempt {{ attempt.attempt_number }}: {{ attempt.text }}
+{%- elif attempt.kind == "verbatim_line" -%}
+{{ attempt.text }}
+{%- else -%}
+{{ attempt.kind }}
+{%- endif -%}
+{%- endmacro -%}
+{%- for attempt in attempts %}{{ render_attempt(attempt) }}{% if not loop.last %}
+{% endif %}{% endfor %}{% if attempts %}
+{% endif %}Final answer: \boxed{ {{- final_answer -}}}
+{%- endif -%}

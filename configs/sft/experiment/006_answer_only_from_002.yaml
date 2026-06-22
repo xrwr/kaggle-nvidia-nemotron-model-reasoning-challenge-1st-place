@@ -1,0 +1,8 @@
+# @package _global_
+defaults:
+  - override /data: generated_001_answer_only
+  - override /model: nemotron_30b_unsloth
+  - override /trainer: unsloth
+  - _self_
+
+experiment_name: 006_answer_only_from_002

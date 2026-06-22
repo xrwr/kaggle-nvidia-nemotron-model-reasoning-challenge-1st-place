@@ -1,0 +1,8 @@
+defaults:
+  - default
+  - _self_
+
+train_dir: data/generated/035_bit_manipulation_nemotron_trace_augmented_from_015_024/train
+eval_dir: data/generated/035_bit_manipulation_nemotron_trace_augmented_from_015_024/val
+subset_names:
+  - bit_manipulation

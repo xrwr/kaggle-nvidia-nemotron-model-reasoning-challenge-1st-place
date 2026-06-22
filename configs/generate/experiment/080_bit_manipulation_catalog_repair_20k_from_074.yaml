@@ -1,0 +1,28 @@
+# @package experiment
+# 目的: bit synthetic 20k に catalog repair trace を付与し、暗記候補を学習できるか検証する。
+
+name: 080_bit_manipulation_catalog_repair_20k_from_074
+problem_file: null
+source_split_dir: data/derived/080_bit_manipulation_catalog_repair_20k_sources_from_074
+source_split_names:
+  - train
+  - val
+template_name: bit_manipulation_catalog_repair_20k_from_074_en_v1
+reasoning_mode: none
+n_jobs: 16
+incremental_record_write: true
+progress_interval_records: 100
+max_completion_tokens: 7680
+token_overflow_mode_train: simple
+token_overflow_mode_val: simple
+problem_type_order:
+  - bit_manipulation
+problem_types:
+  bit_manipulation:
+    _target_: nvidia_nemotron_model_reasoning_challenge.generate.easy_reasoning.ProblemTypeConfig
+    problem_type: bit_manipulation
+    template_path: configs/generate/templates/bit_manipulation/nemotron_reasoning_compact_stage1_dedupe_catalog_repair_en_v1.j2
+    reasoning_mode: structured
+    reasoning_builder_key: thk_bit_compact_stage1_catalog_repair
+    structured_failure_mode_train: trace_anyway
+    structured_failure_mode_val: simple

@@ -1,0 +1,9 @@
+# @package _global_
+defaults:
+  - /problem_type@problem_types.text_cipher: text_cipher
+
+name: 001_text_cipher_train_stats
+analysis_source_file: data/nvidia-nemotron-model-reasoning-challenge/train.csv
+output_dir: outputs/problem_analysis/${name}
+problem_type_order:
+  - text_cipher

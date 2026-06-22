@@ -1,0 +1,4 @@
+# @package _global_
+
+experiment_name: 001_stratified
+pinned_manifest_file: configs/split/pinned/001_stratified_manifest.csv

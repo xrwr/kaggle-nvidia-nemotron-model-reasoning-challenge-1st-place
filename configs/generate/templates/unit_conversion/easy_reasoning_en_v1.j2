@@ -1,0 +1,28 @@
+{% set ns = namespace(lines=[]) %}
+{% do ns.lines.append("We need to find a conversion rule that maps the inputs to outputs. Let me check if it's a linear factor.") %}
+{% do ns.lines.append("I will put my final answer inside \\boxed{}.") %}
+{% do ns.lines.append("") %}
+{% for example in examples %}
+{% do ns.lines.append(example.input_text ~ " -> " ~ example.output_text) %}
+{% do ns.lines.append("Casting input to " ~ example.input_places ~ " decimal places, output to " ~ example.output_places ~ " decimal places: " ~ example.input_cast ~ " -> " ~ example.output_cast) %}
+{% do ns.lines.append("factor = " ~ example.output_cast ~ " / " ~ example.input_cast) %}
+{% for step in example.division_steps %}
+{% do ns.lines.append("= " ~ step.accumulator_text ~ " + " ~ step.scale_text ~ " * " ~ step.current_numerator ~ " / " ~ step.denominator) %}
+{% endfor %}
+{% do ns.lines.append("= " ~ example.factor_text) %}
+{% do ns.lines.append("") %}
+{% endfor %}
+{% do ns.lines.append("factor values: " ~ (factor_values | join(", "))) %}
+{% do ns.lines.append("factor values (sorted): " ~ (sorted_factor_values | join(", "))) %}
+{% do ns.lines.append("The median factor is " ~ median_factor_text ~ ".") %}
+{% do ns.lines.append("") %}
+{% do ns.lines.append("Converting " ~ query_value_text ~ ":") %}
+{% do ns.lines.append(query_value_text ~ " * " ~ median_factor_display ~ ":") %}
+{% for step in query_multiplication_steps %}
+{% do ns.lines.append(step.left_text ~ " " ~ step.operator ~ " " ~ step.right_text ~ " = " ~ step.result_text) %}
+{% endfor %}
+{% do ns.lines.append("= " ~ prediction) %}
+{% do ns.lines.append("") %}
+{% do ns.lines.append("I will now return the answer in \\boxed{}") %}
+{% do ns.lines.append("The answer in \\boxed{–} is \\boxed{" ~ prediction ~ "}") %}
+{{ ns.lines | join('\n') }}

@@ -1,0 +1,240 @@
+{%- macro render_mappings(entries) -%}
+{%- for entry in entries -%}
+{{ entry.cipher_character }}->{{ entry.plain_character }}{% if not loop.last %}, {% endif %}
+{%- endfor -%}
+{%- endmacro -%}
+
+{%- macro render_word_characters(word) -%}
+{%- for character in word -%}
+{{ character }}{% if not loop.last %}-{% endif %}
+{%- endfor -%}
+{%- endmacro -%}
+
+{%- macro render_char_steps(steps) -%}
+{%- for step in steps -%}
+- {{ step.cipher_character }} -> {{ step.plain_character }}{% if step.status is defined and step.status %} [{{ step.status }}]{% endif %}{% if step.note is defined and step.note %} {{ step.note }}{% endif %}{% if not loop.last %}
+
+{% endif %}
+{%- endfor -%}
+{%- endmacro -%}
+
+{%- macro render_fixed_words(words) -%}
+{%- if words and words|length > 0 -%}
+{{ words | join(', ') }}
+{%- else -%}
+none
+{%- endif -%}
+{%- endmacro -%}
+
+{%- macro render_unresolved_words(words) -%}
+{%- if words and words|length > 0 -%}
+{%- for word in words -%}
+- {{ word }}{% if not loop.last %}
+
+{% endif %}
+{%- endfor -%}
+{%- else -%}
+none
+{%- endif -%}
+{%- endmacro -%}
+
+{%- macro render_scan_comparisons(comparisons) -%}
+{%- for comparison in comparisons -%}
+{{ comparison.index }}[{{ comparison.candidate_character }}][{{ comparison.pattern_character }}]{{ comparison.result }}{% if not loop.last %}, {% endif %}
+{%- endfor -%}
+{%- endmacro -%}
+
+{%- macro render_scan_record(record) -%}
+{%- if record.result == "length_mismatch" -%}
+{{ record.candidate }} {{ record.word_length }} length
+{%- else -%}
+{{ record.candidate }} {{ record.word_length }} [{{ render_word_characters(record.candidate_characters) }}], {{ render_scan_comparisons(record.comparisons) }}{% if record.result == "pattern_match" %}, {{ record.word_length }} all match{% endif %}{% if record.note is defined and record.note %}, {{ record.note }}{% endif %}
+{%- endif -%}
+{%- endmacro -%}
+
+{%- macro render_candidate_checks(checks) -%}
+{%- for check in checks -%}
+- {{ check.candidate }} -> {% if check.result == "compatible" %}compatible{% if check.induced_entries is defined and check.induced_entries %}; new pairs: {{ render_mappings(check.induced_entries) }}{% endif %}{% else %}conflict{% if check.reason is defined and check.reason %}; reason: {{ check.reason }}{% endif %}{% endif %}{% if not loop.last %}
+
+{% endif %}
+{%- endfor -%}
+{%- endmacro -%}
+
+{%- macro render_attempt(attempt) -%}
+{%- if attempt.kind == "hybrid_intro" -%}
+We need to decrypt the query from the examples.
+Use only character pairs confirmed by aligned example words. If a query character is not confirmed yet, keep ?.
+
+{%- elif attempt.kind == "section" -%}
+=== {{ attempt.title }} ===
+
+{%- elif attempt.kind == "source_copy" -%}
+Listing the input words:
+
+{% for block in attempt.blocks -%}
+[{{ block.text }}]
+{%- for word in block.words %}
+{{ word }}
+{%- endfor %}
+{% if not loop.last %}
+
+{% endif %}
+{%- endfor %}
+
+Breaking down into characters:
+
+{% for block in attempt.blocks -%}
+[{{ block.text }}]
+{%- for word in block.words %}
+{{ render_word_characters(word) }}
+{%- endfor %}
+{% if not loop.last %}
+
+{% endif %}
+{%- endfor %}
+
+{%- elif attempt.kind == "example_heading" -%}
+Example {{ attempt.example_index }}: {{ attempt.cipher_text }} -> {{ attempt.plain_text }}
+
+{%- elif attempt.kind == "example_word_intro" -%}
+Word pair: {{ attempt.cipher_word }} -> {{ attempt.plain_word }}
+
+{%- elif attempt.kind == "example_word_char_steps" -%}
+Alignment:
+{{ render_char_steps(attempt.steps) }}
+
+{%- elif attempt.kind == "example_word_mapping_update" -%}
+{%- if attempt.new_entries is defined and attempt.new_entries %}
+New: {{ render_mappings(attempt.new_entries) }}
+{%- endif -%}
+{%- if attempt.confirmed_entries is defined and attempt.confirmed_entries %}
+{% if attempt.new_entries is defined and attempt.new_entries %}
+Confirmed: {{ render_mappings(attempt.confirmed_entries) }}
+{% else %}
+Confirmed: {{ render_mappings(attempt.confirmed_entries) }}
+{% endif %}
+{%- endif -%}
+{%- if attempt.conflict_entries is defined and attempt.conflict_entries %}
+{% if (attempt.new_entries is defined and attempt.new_entries) or (attempt.confirmed_entries is defined and attempt.confirmed_entries) %}
+Conflict: {{ render_mappings(attempt.conflict_entries) }}
+{% else %}
+Conflict: {{ render_mappings(attempt.conflict_entries) }}
+{% endif %}
+{%- endif -%}
+
+{%- elif attempt.kind == "example_mapping_snapshot" -%}
+Map after example {{ attempt.example_index }}:
+{{ render_mappings(attempt.entries) }}
+
+{%- elif attempt.kind == "mapping_status" -%}
+Mapping so far:
+{%- for entry in attempt.entries %}
+{{ entry.cipher_character }}->{{ entry.plain_character }}
+{%- endfor %}
+
+Inverse mapping:
+{%- for entry in attempt.inverse_entries %}
+{{ entry.plain_character }}->{{ entry.cipher_character }}
+{%- endfor %}
+
+Unknown characters:
+{%- for letter in attempt.unknown_characters %}
+{{ letter }}
+{%- endfor %}
+
+Unmapped target letters:
+{%- for letter in attempt.unmapped_target_letters %}
+{{ letter }}
+{%- endfor %}
+
+{%- elif attempt.kind == "hybrid_decoded_word" -%}
+Word {{ attempt.word_index }}: {{ attempt.cipher_word }}
+Conversion:
+{{ render_char_steps(attempt.char_steps) }}
+Decode: {{ render_word_characters(attempt.result_word) }} -> {{ attempt.result_word }}
+
+{%- elif attempt.kind == "hybrid_decode_summary" -%}
+Current decode: {{ attempt.current_decode }}
+Fixed words: {{ render_fixed_words(attempt.fixed_words) }}
+Unresolved words:
+{{ render_unresolved_words(attempt.unresolved_words) }}
+
+{%- elif attempt.kind == "hybrid_candidate_pattern" -%}
+Pattern:
+{{ attempt.pattern }}
+
+Character-level pattern:
+{{ render_word_characters(attempt.pattern) }}
+
+Try all 77 fixed-vocabulary words.
+
+{%- elif attempt.kind == "hybrid_vocabulary_scan" -%}
+{%- for record in attempt.records -%}
+{{ render_scan_record(record) }}{% if not loop.last %}
+{% endif %}
+{%- endfor -%}
+
+{%- elif attempt.kind == "candidate_search_plain" -%}
+Matching vocabulary words:{% if attempt.candidates and attempt.candidates | length > 0 %} {{ attempt.candidates | join(', ') }}{% else %} none{% endif %}
+
+{%- elif attempt.kind == "candidate_check" -%}
+Compatibility check:
+{{ render_candidate_checks(attempt.checks) }}
+
+{%- elif attempt.kind == "best_match" -%}
+Best match: {{ attempt.plain_word }}
+
+{%- elif attempt.kind == "hybrid_new_mapping" -%}
+New confirmed mapping:
+{%- if attempt.entries and attempt.entries | length > 0 %}
+{%- for entry in attempt.entries %}
+- {{ entry.cipher_character }} -> {{ entry.plain_character }}
+{%- endfor %}
+{%- else %}
+none
+{%- endif %}
+
+{%- elif attempt.kind == "hybrid_redecoded_word" -%}
+Re-decoded word {{ attempt.word_index }}:
+{{ render_word_characters(attempt.result_word) }} -> {{ attempt.result_word }}
+
+{%- elif attempt.kind == "updated_decode" -%}
+Updated decode: {{ attempt.sentence }}
+
+{%- elif attempt.kind == "branch_test" -%}
+Try candidate: {{ attempt.plain_word }} for {{ attempt.cipher_word }}
+
+{%- elif attempt.kind == "branch_reject" -%}
+Reject {{ attempt.plain_word }}: {{ attempt.reason }}
+
+{%- elif attempt.kind == "final_choice" -%}
+Final decode: {{ attempt.sentence }}
+
+{%- elif attempt.kind == "mapping_contradiction" -%}
+The example alignment produced a contradiction in the substitution map.
+
+{%- elif attempt.kind == "parse_failure" -%}
+I could not parse a valid substitution-cipher query from the prompt.
+
+{%- elif attempt.kind == "no_full_assignment" -%}
+No tested option yields a complete and consistent plaintext for the full query.
+
+{%- elif attempt.kind == "verbatim_attempt" -%}
+{{ attempt.text }}
+
+{%- else -%}
+{{ attempt.text }}
+
+{%- endif -%}
+{%- endmacro -%}
+
+{%- if reasoning_attempts and reasoning_attempts | length > 0 -%}
+{%- for attempt in reasoning_attempts -%}
+{{ render_attempt(attempt) }}{% if not loop.last %}
+
+{% endif %}
+{%- endfor -%}
+{%- else -%}
+We need to decrypt the query from the examples.
+Use only character pairs confirmed by aligned example words. If a query character is not confirmed yet, keep ?.
+{%- endif -%}

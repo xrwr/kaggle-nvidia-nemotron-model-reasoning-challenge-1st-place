@@ -1,0 +1,8 @@
+defaults:
+  - default
+  - _self_
+
+train_dir: data/generated/003_structured_reasoning/train
+eval_dir: data/generated/003_structured_reasoning/val
+subset_names:
+  - text_cipher

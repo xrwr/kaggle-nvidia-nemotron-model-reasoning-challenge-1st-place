@@ -1,0 +1,61 @@
+# @package _global_
+# 目的: 054 の remote shared packed + lm_head + linear_ce 条件を維持し、PG006 trace と train.csv 由来 trace、029/030/031 の numeric family trace を統合して学習する。FA2 は使わない。
+defaults:
+  - override /data: generated_055_full_pg006_trace_from_054_no_fa2
+  - override /model: nemotron_30b_unsloth
+  - override /trainer: unsloth
+  - _self_
+
+experiment_name: 055_full_pg006_trace_no_fa2_from_054
+
+model:
+  attn_implementation: eager
+  remote_moe_fastpath: packed_lora_shared
+  remote_moe_fastpath_validate: false
+
+trainer:
+  per_device_train_batch_size: 2
+  per_device_eval_batch_size: 2
+  gradient_accumulation_steps: 8
+  num_train_epochs: 1.0
+  learning_rate: 2.0e-4
+  max_length: 8192
+
+  logging_steps: 1
+  eval_strategy: epoch
+  load_best_model_at_end: false
+  early_stopping_patience: null
+
+  gradient_checkpointing: true
+  gradient_checkpointing_mode: torch
+  gradient_checkpointing_kwargs:
+    use_reentrant: false
+  torch_empty_cache_steps: null
+
+  loss_mode: linear_ce
+  loss_chunk_size: 512
+  loss_checkpoint_chunks: true
+
+  save_strategy: steps
+  save_steps: 50
+  save_total_limit: 2
+
+  step_telemetry_enabled: true
+  step_telemetry_interval: 1
+  step_telemetry_nvidia_smi: true
+
+lora:
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - in_proj
+    - out_proj
+    - up_proj
+    - down_proj
+    - gate_proj
+    - lm_head
+  target_parameters:
+    - experts.up_proj
+    - experts.down_proj

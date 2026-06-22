@@ -1,0 +1,8 @@
+defaults:
+  - default
+  - _self_
+
+# sft/107 用。sft/106 と同じ shuffle 後の 104000:123200 を切り出した 1200 step 分の tail dataset。
+train_dir: data/generated/091_sft107_tail19k_from_087/train
+eval_dir: data/generated/091_sft107_tail19k_from_087/val
+subset_names: null

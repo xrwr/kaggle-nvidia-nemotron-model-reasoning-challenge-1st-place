@@ -1,0 +1,7 @@
+defaults:
+  - default
+  - _self_
+
+train_dir: data/generated/047_equation_symbolic_reducer_seen50k_min1024/train
+eval_dir: data/generated/047_equation_symbolic_reducer_seen50k_min1024/val
+subset_names: null

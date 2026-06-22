@@ -1,0 +1,187 @@
+We solve this prompt with the numeric 24-rule solver.
+
+This prompt contains the operators: {{ operators_in_prompt | join(', ') }}.
+First, for each operator, we test the 24 canonical rules and keep only the rules that are compatible with all visible examples.
+Then we split operators into two groups:
+- locally resolved operators: exactly one compatible rule remains
+- unresolved operators: two or more compatible rules remain
+
+The hidden mode must be either `normal + join` or `reversed + join`.
+We first test the resolved operators inside each mode.
+If any resolved operator is incompatible with that mode, we discard the mode immediately.
+For each surviving mode, we build unresolved representative groups after mode filtering and used-group filtering.
+Then we combine the fixed resolved rules with every valid unresolved representative assignment inside that mode, keep the best full assignment in that mode, and finally compare the surviving mode winners.
+
+Examples:
+{% for example in examples -%}
+  {{ example.expression }} = {{ example.output }}
+{% endfor %}
+The inputs are {{ inputs | join(', ') }}.
+
+The outputs are {{ example_outputs | join(', ') }}.
+{{ output_token_note }}
+
+Looking at the question:
+{{ query_expression }} -> {{ query_operator }}
+{% if query_operator_in_examples -%}
+The question operator is found in the examples.
+{% else -%}
+The question operator is not found in the examples.
+It still enters the global solve through the same rule inventory and mode filter.
+{% endif %}
+
+1. Inspect each operator
+
+{% for section in operator_sections -%}
+Looking at operator `{{ section.operator }}`{% if section.has_examples %} [{{ section.example_summary }}]{% else %} [no example rows]{% endif %}:
+Try the 24 canonical rules in priority order.
+{% for trial in section.rule_trials -%}
+- {{ trial.text }}
+{% endfor -%}
+Compatible rules for `{{ section.operator }}`:
+{% for candidate in section.compatible_candidates -%}
+- {{ candidate.text }}
+{% endfor -%}
+{% if not loop.last %}
+
+{% endif -%}
+{% endfor %}
+
+2. Split resolved and unresolved operators
+
+Locally resolved operators:
+{% if resolved_sections -%}
+{% for section in resolved_sections -%}
+- `{{ section.operator }}` -> {{ section.selected_candidate.display_rule_name }} [{{ section.selected_candidate.raw_priority }}] ({{ section.selected_candidate.semantic_group }})
+{% endfor -%}
+{% else -%}
+- none
+{% endif %}
+
+Unresolved operators:
+{% if unresolved_sections -%}
+{% for section in unresolved_sections -%}
+- `{{ section.operator }}`
+{% for candidate in section.compatible_candidates -%}
+  - {{ candidate.display_rule_name }} [raw={{ candidate.raw_priority }}, offset={{ candidate.prior_offset }}, adjusted={{ candidate.adjusted_priority }}] ({{ candidate.semantic_group }})
+{% endfor -%}
+{% endfor -%}
+{% else -%}
+- none
+{% endif %}
+
+3. Filter impossible modes with resolved operators
+
+{% for mode in mode_candidates -%}
+Mode `{{ mode.mode_text }}`:
+{% for line in mode.step3_lines -%}
+- {{ line }}
+{% endfor -%}
+{% if not loop.last %}
+
+{% endif -%}
+{% endfor %}
+
+4. Build unresolved options inside each surviving mode
+
+{% for mode in mode_candidates if mode.step3_kept and mode.step4 is not none -%}
+For mode `{{ mode.mode_text }}`:
+{% for block in mode.step4.operator_blocks -%}
+Operator `{{ block.operator }}`:
+- candidates compatible with this mode:
+{% for candidate in block.compatible_candidates -%}
+  - {{ candidate.display_rule_name }} [{{ candidate.raw_priority }}] ({{ candidate.semantic_group }}, {{ candidate.display_family }})
+{% endfor -%}
+- groups already used by resolved non-join operators: {{ block.used_non_join_groups_text }}
+- remove candidates in those groups:
+{% if block.removed_candidates -%}
+{% for removed in block.removed_candidates -%}
+  - {{ removed.display_rule_name }} [{{ removed.raw_priority }}]
+{% endfor -%}
+{% else -%}
+  - none
+{% endif -%}
+- representative per semantic group:
+{% if block.representatives -%}
+{% for group in block.representatives -%}
+  - {{ group.semantic_group }} -> {{ group.representative_rule_name }} [{{ group.raw_priority }}]
+{% endfor -%}
+{% else -%}
+  - none
+{% endif -%}
+{% endfor -%}
+{% for line in mode.step4.summary_lines -%}
+{{ line }}
+{% endfor -%}
+{% if not loop.last %}
+
+{% endif -%}
+{% endfor %}
+
+5. Pick the best unresolved assignment in each surviving mode
+
+{% for mode in mode_candidates if mode.step3_kept and mode.step4 is not none and mode.step4.kept and mode.step5 is not none -%}
+For mode `{{ mode.mode_text }}`:
+- fixed resolved rules:
+{% if mode.step5.fixed_resolved_rules -%}
+{% for line in mode.step5.fixed_resolved_rules -%}
+  - {{ line }}
+{% endfor -%}
+{% else -%}
+  - none
+{% endif -%}
+{% if mode.step5.has_unresolved -%}
+- representative choices for unresolved operators:
+{% for line in mode.step5.representative_choices -%}
+  - {{ line }}
+{% endfor -%}
+Assignments:
+{% for assignment in mode.step5.assignments -%}
+- {{ assignment.assignment_label }}: {{ assignment.choice_text }}
+  - unresolved adjusted priorities: {{ assignment.unresolved_adjusted_priorities }}
+  - raw priorities in prompt order: {{ assignment.raw_priorities_in_prompt_order }}
+  - full raw total priority rank = {{ assignment.full_raw_total_priority_rank }}
+  - rule names in prompt order = {{ assignment.rule_names_in_prompt_order }}
+{% endfor -%}
+Best assignment:
+{% for line in mode.step5.best_assignment_lines -%}
+- {{ line }}
+{% endfor -%}
+{% else -%}
+- no unresolved operators remain
+{% endif -%}
+So the mode winner is:
+{% for line in mode.step5.mode_winner_rule_texts -%}
+- {{ line }}
+{% endfor -%}
+{% if not loop.last %}
+
+{% endif -%}
+{% endfor %}
+
+6. Compare surviving mode winners
+
+{% if step6.single_mode -%}
+Only one mode survives:
+{% for mode_text in step6.surviving_modes -%}
+- `{{ mode_text }}`
+{% endfor -%}
+So it is the final choice:
+{% else -%}
+{% for line in step6.comparison_lines -%}
+- {{ line }}
+{% endfor -%}
+So it is the final choice:
+{% endif -%}
+{% for line in step6.selected_rule_texts -%}
+- {{ line }}
+{% endfor %}
+
+7. Apply the query rule
+
+The query operator is `{{ query_operator }}`, so use `{{ selected_query_rule_display_name }}` [{{ selected_query_rule_priority }}] from the selected assignment.
+
+Applying to {{ query_expression }}:
+  {{ final_application.detail }}
+
+Therefore the answer is {{ '\\boxed{' ~ raw_answer ~ '}' }}.

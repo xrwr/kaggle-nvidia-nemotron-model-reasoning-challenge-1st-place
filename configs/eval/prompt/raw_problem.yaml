@@ -1,0 +1,3 @@
+_target_: nvidia_nemotron_model_reasoning_challenge.eval.PromptTemplateConfig
+template: "{{ prompt }}"
+variables: {}

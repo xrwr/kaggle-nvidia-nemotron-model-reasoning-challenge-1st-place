@@ -1,0 +1,10 @@
+defaults:
+  - hydra: default
+  - _self_
+  - experiment: null
+
+_target_: nvidia_nemotron_model_reasoning_challenge.problem_analysis.config.ProblemAnalysisExperimentConfig
+analysis_source_file: null
+output_dir: outputs/problem_analysis/${oc.select:name,_missing_experiment}
+max_top_words: 100
+problem_type_order: []

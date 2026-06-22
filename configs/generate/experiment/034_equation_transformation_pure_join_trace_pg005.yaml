@@ -1,0 +1,18 @@
+# @package experiment
+
+name: 034_equation_transformation_pure_join_trace_pg005
+problem_file: data/derived/034_equation_transformation_pure_join_trace_pg005_sources/equation_transformation.jsonl
+source_split_dir: null
+template_name: equation_transformation_pure_join_trace_pg005_en_v1
+reasoning_mode: none
+problem_type_order:
+  - equation_transformation
+problem_types:
+  equation_transformation:
+    _target_: nvidia_nemotron_model_reasoning_challenge.generate.easy_reasoning.ProblemTypeConfig
+    problem_type: equation_transformation
+    template_path: configs/generate/templates/equation_transformation/trace_reasoning_pure_join_only_en_v1.j2
+    reasoning_mode: structured
+    reasoning_builder_key: pure_join_only
+    structured_failure_mode_train: trace_anyway
+    structured_failure_mode_val: simple

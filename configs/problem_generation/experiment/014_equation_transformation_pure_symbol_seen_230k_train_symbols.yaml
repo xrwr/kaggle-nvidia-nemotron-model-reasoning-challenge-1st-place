@@ -1,0 +1,22 @@
+# @package _global_
+# 目的: 060/063/064 のやり直し用に、train.csv の pure-symbol 記号集合だけを使う query operator seen 問題を作る。
+defaults:
+  - /problem_type@problem_types.equation_transformation: equation_transformation
+
+name: 014_equation_transformation_pure_symbol_seen_230k_train_symbols
+analysis_source_file: null
+problem_type_order:
+  - equation_transformation
+problem_types:
+  equation_transformation:
+    generator_key: pure_symbol_seen
+    prior_path: outputs/problem_generation/002_equation_transformation_numeric_prior_from_002/prior.yaml
+    train_source_file: data/nvidia-nemotron-model-reasoning-challenge/train.csv
+    difficulty_prior:
+      simple: 4
+      complex: 1
+      no_local_evidence: 0
+    generate_count: 230000
+    max_attempts: 2048
+    random_seed: 46
+    n_jobs: 16

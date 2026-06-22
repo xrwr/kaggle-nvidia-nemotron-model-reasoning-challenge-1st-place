@@ -1,0 +1,13 @@
+defaults:
+  - hydra: default
+  - _self_
+  - /problem_type@problem_types.text_cipher: text_cipher
+  - experiment: null
+
+_target_: nvidia_nemotron_model_reasoning_challenge.problem_generation.config.ProblemGenerationExperimentConfig
+analysis_source_file: null
+output_dir: outputs/problem_generation/${oc.select:name,_missing_experiment}
+dataset_dir: data/problem_generation/${oc.select:name,_missing_experiment}
+max_top_words: 100
+problem_type_order:
+  - text_cipher

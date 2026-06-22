@@ -1,0 +1,16 @@
+# @package _global_
+# 目的: 020 と同じ text_cipher generator 設定で source を少し多めに作り、trace 側で 7680 token 超過を除外しても 20000 件に届かせる。
+
+name: 021_text_cipher_24k_from_020
+output_dir: outputs/problem_generation/${name}
+dataset_dir: data/problem_generation/${name}
+problem_type_order:
+  - text_cipher
+problem_types:
+  text_cipher:
+    prior_path: configs/problem_generation/prior/text_cipher_v001.yaml
+    train_source_file: data/nvidia-nemotron-model-reasoning-challenge/train.csv
+    generate_count: 24000
+    max_attempts: 2048
+    example_candidate_pool_size: 256
+    random_seed: 43

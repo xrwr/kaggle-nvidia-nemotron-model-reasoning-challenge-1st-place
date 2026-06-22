@@ -1,0 +1,16 @@
+# @package experiment
+
+name: 016_equation_transformation_numeric24_trace_from_003
+template_name: equation_transformation_numeric24_trace_from_003_en_v1
+reasoning_mode: none
+problem_type_order:
+  - equation_transformation
+problem_types:
+  equation_transformation:
+    _target_: nvidia_nemotron_model_reasoning_challenge.generate.easy_reasoning.ProblemTypeConfig
+    problem_type: equation_transformation
+    template_path: configs/generate/templates/equation_transformation/trace_reasoning_numeric24_en_v1.j2
+    reasoning_mode: structured
+    reasoning_builder_key: numeric24_trace
+    structured_failure_mode_train: skip
+    structured_failure_mode_val: simple

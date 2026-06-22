@@ -1,0 +1,15 @@
+defaults:
+  - data: train
+  - hydra: default
+  - subset: default
+  - augmentation: default
+  - _self_
+  - experiment: null
+
+experiment_name: null
+source_split_dir: null
+pinned_manifest_file: null
+seed: 42
+val_fraction: 0.15
+min_stratum_size: 40
+split_root_dir: data/splits

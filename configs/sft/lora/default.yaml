@@ -1,0 +1,19 @@
+_target_: nvidia_nemotron_model_reasoning_challenge.sft.SftLoraConfig
+r: 32
+lora_alpha: 32
+lora_dropout: 0.0
+bias: none
+task_type: CAUSAL_LM
+target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+  - in_proj
+  - out_proj
+  - up_proj
+  - down_proj
+  - gate_proj
+modules_to_save: null
+use_rslora: false
+trainable_dtype: null

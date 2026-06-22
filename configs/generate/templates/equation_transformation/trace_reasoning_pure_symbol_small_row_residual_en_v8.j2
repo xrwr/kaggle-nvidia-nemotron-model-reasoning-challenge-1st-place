@@ -1,0 +1,207 @@
+{%- set lines = [] -%}
+{%- if trace_kind == "message" -%}
+{%- do lines.append(message) -%}
+{%- else -%}
+{%- do lines.append("1 Parse and normalize rows") -%}
+{%- for row in normalization_rows -%}
+{%- do lines.append(row.id ~ (" query" if row.kind == "query" else "")) -%}
+{%- do lines.append("split " ~ row.split_spaced) -%}
+{%- do lines.append("left " ~ row.left_spaced) -%}
+{%- do lines.append("op " ~ row.op) -%}
+{%- do lines.append("right " ~ row.right_spaced) -%}
+{%- if row.output -%}
+{%- do lines.append("output " ~ row.output_spaced) -%}
+{%- endif -%}
+{%- do lines.append("map") -%}
+{%- for step in row.map_steps -%}
+{%- if step.signature -%}
+{%- do lines.append(step.raw ~ " " ~ step.slot ~ " " ~ step.signature ~ " " ~ step.status) -%}
+{%- else -%}
+{%- do lines.append(step.raw ~ " " ~ step.slot ~ " " ~ step.status) -%}
+{%- endif -%}
+{%- endfor -%}
+{%- do lines.append("normalized " ~ row.normalized) -%}
+{%- do lines.append("signature " ~ row.signature) -%}
+{%- do lines.append("slots " ~ row.slots) -%}
+{%- if row.output -%}
+{%- do lines.append("join " ~ row.join) -%}
+{%- do lines.append("join_swap " ~ row.join_swap) -%}
+{%- do lines.append("rhs_edge " ~ row.rhs_edge) -%}
+{%- do lines.append("rhs_mag_len " ~ row.rhs_mag_len) -%}
+{%- endif -%}
+{%- if not loop.last -%}
+{%- do lines.append("") -%}
+{%- endif -%}
+{%- endfor -%}
+{%- do lines.append("final_map") -%}
+{%- for symbol in symbol_rows -%}
+{%- do lines.append(symbol.raw ~ " " ~ symbol.name) -%}
+{%- endfor -%}
+{%- do lines.append("") -%}
+{%- do lines.append("2 Join-first") -%}
+{%- do lines.append("op join join_swap decision") -%}
+{%- for row in join_scan_rows -%}
+{%- do lines.append(row.op ~ " " ~ row.join ~ " " ~ row.join_swap ~ " " ~ row.decision) -%}
+{%- endfor -%}
+{%- if trace_kind == "direct_join" -%}
+{%- do lines.append("query op " ~ query_op) -%}
+{%- do lines.append("query operator is seen; use " ~ direct_join_rule) -%}
+{%- do lines.append(direct_join_rule_text) -%}
+{%- do lines.append("candidate \\boxed{" ~ prediction ~ "}") -%}
+{%- do lines.append("I will now return the answer in \\boxed{}") -%}
+{%- do lines.append("\\boxed{" ~ prediction ~ "}") -%}
+{%- elif trace_kind == "arithmetic" -%}
+{%- do lines.append("query op " ~ operator_summary.query_op) -%}
+{%- if operator_summary.query_seen == "yes" -%}
+{%- do lines.append("query operator is seen; continue") -%}
+{%- else -%}
+{%- do lines.append("query operator is unseen; try join guess") -%}
+{%- do lines.append("candidate \\boxed{" ~ query_join_guess.prediction ~ "}") -%}
+{%- do lines.append("continue search") -%}
+{%- endif -%}
+{%- do lines.append("") -%}
+{%- do lines.append("3 Rule table") -%}
+{%- for table in rule_tables -%}
+{%- do lines.append("op " ~ table.op) -%}
+{%- do lines.append("rule mode group len edge") -%}
+{%- for row in table.rows -%}
+{%- do lines.append(row.rule ~ " " ~ row.mode ~ " " ~ (row.group | replace("_like", "")) ~ " " ~ row.len ~ " " ~ row.edge) -%}
+{%- endfor -%}
+{%- do lines.append("active " ~ table.active_names) -%}
+{%- if not loop.last -%}
+{%- do lines.append("") -%}
+{%- endif -%}
+{%- endfor -%}
+{%- do lines.append("") -%}
+{%- do lines.append("Group precheck") -%}
+{%- do lines.append("op groups") -%}
+{%- for row in group_precheck.groups -%}
+{%- do lines.append(row.op ~ " " ~ row.groups) -%}
+{%- endfor -%}
+{%- do lines.append("match") -%}
+{%- for row in group_precheck.match -%}
+{%- do lines.append(row.op ~ " " ~ row.groups) -%}
+{%- endfor -%}
+{%- do lines.append("active after group") -%}
+{%- if group_precheck.updated == "yes" -%}
+{%- for row in group_precheck.active_after_group -%}
+{%- do lines.append(row.op ~ " " ~ row.active) -%}
+{%- endfor -%}
+{%- else -%}
+{%- do lines.append("no update") -%}
+{%- endif -%}
+{%- do lines.append("") -%}
+{%- do lines.append("4 Candidate rows") -%}
+{%- for table in row_tables -%}
+{%- do lines.append(table.equation_id ~ " " ~ table.signature ~ " rows " ~ table.row_count) -%}
+{%- endfor -%}
+{%- do lines.append("") -%}
+{%- do lines.append("anchor") -%}
+{%- do lines.append(anchor.min) -%}
+{%- do lines.append(anchor.sig8) -%}
+{%- if anchor.limit -%}
+{%- do lines.append(anchor.limit) -%}
+{%- endif -%}
+{%- if anchor.compare -%}
+{%- do lines.append(anchor.compare) -%}
+{%- endif -%}
+{%- do lines.append(anchor.anchor) -%}
+{%- do lines.append("order check") -%}
+{%- do lines.append("fixed after " ~ v4_order.pivot ~ ": " ~ v4_order.fixed_after) -%}
+{%- for row in v4_order.order_check_rows -%}
+{%- do lines.append(row.equation_id ~ " lhs " ~ row.lhs ~ " -> unknown " ~ row.unknown ~ " cost " ~ row.cost) -%}
+{%- endfor -%}
+{%- do lines.append("") -%}
+{%- do lines.append("5 Search") -%}
+{%- do lines.append("order") -%}
+{%- for row in v4_order.depth_rows -%}
+{%- do lines.append(row.depth ~ " " ~ row.equation_id) -%}
+{%- endfor -%}
+{%- for table in row_tables -%}
+{%- if table.equation_id == v4_order.pivot -%}
+{%- do lines.append("") -%}
+{%- if table.row_is_truncated -%}
+{%- do lines.append("D0 " ~ table.equation_id ~ " branches " ~ table.row_count ~ " first " ~ table.row_display_limit) -%}
+{%- else -%}
+{%- do lines.append("D0 " ~ table.equation_id ~ " branches " ~ table.row_count) -%}
+{%- endif -%}
+{%- do lines.append("idx rule " ~ table.signature ~ " " ~ table.state_slots) -%}
+{%- for row in table.display_rows -%}
+{%- do lines.append(row.index ~ " " ~ row.rule ~ " " ~ row.pattern_digits ~ " " ~ row.digits) -%}
+{%- endfor -%}
+{%- endif -%}
+{%- endfor -%}
+{%- for event in search_events -%}
+{%- if event.kind == "v4_take" -%}
+{%- do lines.append("") -%}
+{%- do lines.append("Loc " ~ event.loc_progress) -%}
+{%- if event.assignment -%}
+{%- do lines.append("from " ~ event.depth ~ " " ~ event.branch_index_progress ~ " " ~ event.rule ~ " " ~ event.assignment ~ " rem " ~ event.remaining_digits) -%}
+{%- else -%}
+{%- do lines.append("from " ~ event.depth ~ " " ~ event.branch_index_progress ~ " " ~ event.rule ~ " rem " ~ event.remaining_digits) -%}
+{%- endif -%}
+{%- if event.lock -%}
+{%- do lines.append("lock " ~ (event.lock | replace("_like", ""))) -%}
+{%- endif -%}
+{%- elif event.kind == "v8_group_reject" -%}
+{%- do lines.append("reject group " ~ event.group ~ " not allowed for " ~ event.op) -%}
+{%- elif event.kind == "v4_scan" -%}
+{%- do lines.append("scan " ~ event.depth ~ " " ~ event.equation_id ~ " op " ~ event.op) -%}
+{%- do lines.append("input unknown: " ~ event.input_unknown) -%}
+{%- do lines.append("output unknown: " ~ event.output_unknown) -%}
+{%- for block in event.rule_blocks -%}
+{%- do lines.append("") -%}
+{%- if block.rejected_by -%}
+{%- do lines.append(block.rule ~ " reject " ~ block.rejected_by) -%}
+{%- else -%}
+{%- do lines.append(block.rule) -%}
+{%- do lines.append(block.normalized) -%}
+{%- set header_parts = [] -%}
+{%- if event.assignment_header -%}
+{%- do header_parts.append(event.assignment_header) -%}
+{%- endif -%}
+{%- do header_parts.append("lhs") -%}
+{%- do header_parts.append("rhs") -%}
+{%- if event.output_assignment_header -%}
+{%- do header_parts.append(event.output_assignment_header) -%}
+{%- endif -%}
+{%- do header_parts.append("status") -%}
+{%- do lines.append(header_parts | join(" ")) -%}
+{%- for line in block.trials_result -%}
+{%- do lines.append(line) -%}
+{%- endfor -%}
+{%- do lines.append("valid " ~ block.valid_count) -%}
+{%- endif -%}
+{%- endfor -%}
+{%- do lines.append("") -%}
+{%- do lines.append("branches " ~ (event.branches | length)) -%}
+{%- for branch in event.branches -%}
+{%- if branch.assignment -%}
+{%- do lines.append(branch.index ~ " " ~ branch.rule ~ " " ~ branch.assignment) -%}
+{%- else -%}
+{%- do lines.append(branch.index ~ " " ~ branch.rule) -%}
+{%- endif -%}
+{%- endfor -%}
+{%- elif event.kind == "v4_reject" -%}
+{%- do lines.append("") -%}
+{%- do lines.append("reject Loc " ~ event.loc_progress) -%}
+{%- endif -%}
+{%- endfor -%}
+{%- do lines.append("") -%}
+{%- do lines.append("final state") -%}
+{%- do lines.append("path " ~ final_state.path) -%}
+{%- do lines.append("digits " ~ final_state.digits) -%}
+{%- do lines.append("rules " ~ final_state.rules) -%}
+{%- do lines.append("") -%}
+{%- do lines.append("6 Query computation") -%}
+{%- for line in completion_lines -%}
+{%- do lines.append(line) -%}
+{%- endfor -%}
+{%- for line in query_lines -%}
+{%- do lines.append(line) -%}
+{%- endfor -%}
+{%- do lines.append("I will now return the answer in \\boxed{}") -%}
+{%- do lines.append("\\boxed{" ~ prediction ~ "}") -%}
+{%- endif -%}
+{%- endif -%}
+{{- lines | join("\n") -}}

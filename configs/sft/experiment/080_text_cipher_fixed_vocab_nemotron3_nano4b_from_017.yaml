@@ -1,0 +1,78 @@
+# @package _global_
+# 目的: train.csv 由来 text_cipher だけを使った 017 fixed-vocabulary branching teacher を
+# Nemotron 3 Nano 4B に移植し、4B SFT が eval score に反映されるかを確認する。
+defaults:
+  - override /data: generated_013_text_cipher_confirmed_map_branching_fixed_vocabulary
+  - override /model: nemotron_3_nano_4b_unsloth
+  - override /trainer: unsloth
+  - _self_
+
+experiment_name: 080_text_cipher_fixed_vocab_nemotron3_nano4b_from_017
+
+eval:
+  enabled: true
+  model_name: nemotron_3_nano_4b
+  prompt_name: raw_problem
+  merge_adapter_for_vllm_eval: true
+
+model:
+  attn_implementation: flash_attention_2
+
+trainer:
+  per_device_train_batch_size: 2
+  per_device_eval_batch_size: 2
+  gradient_accumulation_steps: 8
+  num_train_epochs: 2.0
+  learning_rate: 1.0e-4
+  optim: adamw_bnb_8bit
+  max_length: 5376
+
+  logging_steps: 1
+  eval_strategy: epoch
+  load_best_model_at_end: false
+  early_stopping_patience: null
+
+  gradient_checkpointing: true
+  gradient_checkpointing_mode: torch
+  gradient_checkpointing_kwargs:
+    use_reentrant: false
+  torch_empty_cache_steps: 10
+  step_empty_cache_enabled: true
+  step_empty_cache_interval: 10
+  step_empty_cache_offset: 0
+
+  loss_mode: linear_ce
+  loss_chunk_size: 512
+  loss_checkpoint_chunks: false
+  token_weighting: none
+  train_on_responses_only: true
+
+  save_strategy: steps
+  save_steps: 50
+  save_total_limit: 2
+
+  step_telemetry_enabled: true
+  step_telemetry_interval: 1
+  step_telemetry_nvidia_smi: true
+
+lora:
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - out_proj
+    - up_proj
+    - down_proj
+    - gate_proj
+    - lm_head
+  target_parameters: null
+
+wandb:
+  tags:
+    - sft
+    - lora
+    - nemotron3_nano4b
+    - text_cipher
+    - traincsv_only
+    - grpo_seed

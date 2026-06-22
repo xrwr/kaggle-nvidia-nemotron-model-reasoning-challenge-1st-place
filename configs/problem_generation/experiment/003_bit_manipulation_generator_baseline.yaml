@@ -1,0 +1,20 @@
+# @package _global_
+defaults:
+  - /problem_type@problem_types.bit_manipulation: bit_manipulation
+
+name: 003_bit_manipulation_generator_baseline
+output_dir: outputs/problem_generation/${name}
+dataset_dir: data/problem_generation/${name}
+problem_type_order:
+  - bit_manipulation
+problem_types:
+  bit_manipulation:
+    prior_path: configs/problem_generation/prior/bit_manipulation_v001.yaml
+    train_source_file: data/nvidia-nemotron-model-reasoning-challenge/train.csv
+    require_solver_consistency: false
+    difficulty_prior:
+      "1": 145
+      "2": 1427
+    generate_count: 5000
+    max_attempts: 256
+    random_seed: 0

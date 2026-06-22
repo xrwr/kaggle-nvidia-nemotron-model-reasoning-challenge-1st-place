@@ -1,0 +1,24 @@
+# @package _global_
+# 目的: train.csv の pure-symbol 記号集合を使い、query operator unseen を約20%含む合成問題 pool を作る。
+defaults:
+  - /problem_type@problem_types.equation_transformation: equation_transformation
+
+name: 015_equation_transformation_pure_symbol_unseen20_300k_train_symbols
+analysis_source_file: null
+problem_type_order:
+  - equation_transformation
+problem_types:
+  equation_transformation:
+    generator_key: pure_symbol
+    prior_path: outputs/problem_generation/002_equation_transformation_numeric_prior_from_002/prior.yaml
+    train_source_file: data/nvidia-nemotron-model-reasoning-challenge/train.csv
+    # no_local_evidence 内の unseen 比率は prior 上で 136/169。
+    # 48:186:515 だと全体の期待 unseen query operator 比率が約20%になる。
+    difficulty_prior:
+      complex: 48
+      no_local_evidence: 186
+      simple: 515
+    generate_count: 300000
+    max_attempts: 2048
+    random_seed: 47
+    n_jobs: 16

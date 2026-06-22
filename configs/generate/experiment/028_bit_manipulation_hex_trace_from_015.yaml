@@ -1,0 +1,15 @@
+# @package experiment
+
+name: 028_bit_manipulation_hex_trace_from_015
+template_name: bit_manipulation_hex_trace_from_015_en_v1
+reasoning_mode: none
+simple_template_path: configs/generate/templates/common/simple_reasoning_bit_hex_en_v1.j2
+problem_type_order:
+  - bit_manipulation
+problem_types:
+  bit_manipulation:
+    _target_: nvidia_nemotron_model_reasoning_challenge.generate.easy_reasoning.ProblemTypeConfig
+    problem_type: bit_manipulation
+    template_path: configs/generate/templates/bit_manipulation/nemotron_reasoning_hex_en_v1.j2
+    reasoning_mode: structured
+    reasoning_builder_key: thk_bit

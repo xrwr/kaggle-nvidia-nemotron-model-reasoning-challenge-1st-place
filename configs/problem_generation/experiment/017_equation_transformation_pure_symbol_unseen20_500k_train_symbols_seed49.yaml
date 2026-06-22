@@ -1,0 +1,22 @@
+# @package _global_
+# 目的: v4 trace 80k 以上の source pool 用に、016 と seed を分けて unseen 約20% の 500k 問を追加生成する。
+defaults:
+  - /problem_type@problem_types.equation_transformation: equation_transformation
+
+name: 017_equation_transformation_pure_symbol_unseen20_500k_train_symbols_seed49
+analysis_source_file: null
+problem_type_order:
+  - equation_transformation
+problem_types:
+  equation_transformation:
+    generator_key: pure_symbol
+    prior_path: outputs/problem_generation/002_equation_transformation_numeric_prior_from_002/prior.yaml
+    train_source_file: data/nvidia-nemotron-model-reasoning-challenge/train.csv
+    difficulty_prior:
+      complex: 48
+      no_local_evidence: 186
+      simple: 515
+    generate_count: 500000
+    max_attempts: 2048
+    random_seed: 49
+    n_jobs: 16

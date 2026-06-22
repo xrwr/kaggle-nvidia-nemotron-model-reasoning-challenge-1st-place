@@ -1,0 +1,40 @@
+{% set ns = namespace(lines=[]) %}
+{% do ns.lines.append("We need to determine the falling distance using d = k*t^2. Let me find k from the examples.") %}
+{% do ns.lines.append("I will put my final answer inside \\boxed{}.") %}
+{% do ns.lines.append("") %}
+{% for example in examples %}
+{% do ns.lines.append("t = " ~ example.time_text ~ "s, d = " ~ example.distance_text ~ "m:") %}
+{% do ns.lines.append("t^2 = " ~ example.time_text ~ " * " ~ example.time_text ~ ":") %}
+{% for step in example.square_steps %}
+{% do ns.lines.append(step.left_text ~ " " ~ step.operator ~ " " ~ step.right_text ~ " = " ~ step.result_text) %}
+{% endfor %}
+{% if example.show_square_result_line %}
+{% do ns.lines.append("= " ~ example.time_squared_full_text) %}
+{% endif %}
+{% do ns.lines.append("k = " ~ example.distance_text ~ " / " ~ example.time_text ~ "^2 = " ~ example.distance_truncated ~ " / " ~ example.time_squared_full_text ~ " = " ~ example.distance_cast ~ " / " ~ example.time_squared_cast) %}
+{% for step in example.division_steps %}
+{% do ns.lines.append("= " ~ step.accumulator_text ~ " + " ~ step.scale_text ~ " * " ~ step.current_numerator ~ " / " ~ step.denominator) %}
+{% endfor %}
+{% do ns.lines.append("= " ~ example.k_text) %}
+{% do ns.lines.append("") %}
+{% endfor %}
+{% do ns.lines.append("k values: " ~ (k_values | join(", "))) %}
+{% do ns.lines.append("k values (sorted): " ~ (sorted_k_values | join(", "))) %}
+{% do ns.lines.append("The median k is " ~ median_k_text ~ ".") %}
+{% do ns.lines.append("") %}
+{% do ns.lines.append("For t = " ~ query_time_text ~ ":") %}
+{% do ns.lines.append("t^2 = " ~ query_time_text ~ " * " ~ query_time_text ~ ":") %}
+{% for step in query_square_steps %}
+{% do ns.lines.append(step.left_text ~ " " ~ step.operator ~ " " ~ step.right_text ~ " = " ~ step.result_text) %}
+{% endfor %}
+{% do ns.lines.append("= " ~ query_time_squared_text) %}
+{% do ns.lines.append("") %}
+{% do ns.lines.append("d = " ~ median_k_display ~ " * " ~ query_time_squared_text ~ ":") %}
+{% for step in query_distance_steps %}
+{% do ns.lines.append(step.left_text ~ " " ~ step.operator ~ " " ~ step.right_text ~ " = " ~ step.result_text) %}
+{% endfor %}
+{% do ns.lines.append("= " ~ prediction) %}
+{% do ns.lines.append("") %}
+{% do ns.lines.append("I will now return the answer in \\boxed{}") %}
+{% do ns.lines.append("The answer in \\boxed{–} is \\boxed{" ~ prediction ~ "}") %}
+{{ ns.lines | join('\n') }}

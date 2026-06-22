@@ -1,0 +1,51 @@
+rule_order:
+  - flip_sub_prefix
+  - flip_add
+  - flip_mul
+  - flip_absdiff
+  - absdiff
+  - join
+  - add_m1
+  - join_swap
+  - flip_maxmodmin
+  - sub
+  - absdiff_prefix
+  - maxmodmin
+  - flip_sub_suffix
+  - add
+  - flip_mul_p1
+  - mul
+  - flip_mul_m1
+  - flip_add_p1
+  - add_p1
+  - flip_add_m1
+  - mul_p1
+  - mul_m1
+  - flip_absdiff_prefix
+  - flip_absdiff_suffix
+operator_prior_offsets:
+  "+":
+    flip_add: -100
+    flip_add_p1: -100
+    flip_add_m1: -100
+    add: -50
+    add_p1: -50
+    add_m1: -50
+  "*":
+    flip_mul: -100
+    flip_mul_p1: -100
+    flip_mul_m1: -100
+    mul: -50
+    mul_p1: -50
+    mul_m1: -50
+  "-":
+    sub: -100
+    absdiff: -100
+    absdiff_prefix: -100
+    maxmodmin: -100
+    flip_sub_prefix: -100
+    flip_sub_suffix: -100
+    flip_absdiff: -100
+    flip_absdiff_prefix: -100
+    flip_absdiff_suffix: -100
+    flip_maxmodmin: -100

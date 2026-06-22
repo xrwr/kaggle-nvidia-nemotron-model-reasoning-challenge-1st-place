@@ -1,0 +1,90 @@
+# @package _global_
+# 目的: 089 の 4B WSD 条件で、pure-symbol small-row residual trace v2 40k を学習する。
+# v2 では row table 表記と過長 trace の扱いを修正する。
+defaults:
+  - override /data: generated_068_equation_pure_symbol_small_row_residual_trace_v2_40k_join5_train_symbols
+  - override /model: nemotron_3_nano_4b_unsloth
+  - override /trainer: unsloth
+  - _self_
+
+experiment_name: 093_equation_pure_symbol_small_row_residual_trace_v2_40k_join5_4b_wsd_from_089
+
+eval:
+  enabled: true
+  model_name: nemotron_3_nano_4b
+  prompt_name: raw_problem
+  backend_name: vllm
+  merge_adapter_for_vllm_eval: true
+
+model:
+  attn_implementation: flash_attention_2
+
+trainer:
+  per_device_train_batch_size: 2
+  per_device_eval_batch_size: 2
+  gradient_accumulation_steps: 8
+  num_train_epochs: 1.0
+  learning_rate: 2.0e-4
+  lr_scheduler_type: warmup_stable_decay
+  lr_scheduler_kwargs:
+    num_decay_steps: 250
+    decay_type: cosine
+    min_lr_ratio: 0.1
+  optim: adamw_bnb_8bit
+  max_length: 8192
+
+  logging_steps: 1
+  eval_strategy: epoch
+  load_best_model_at_end: false
+  early_stopping_patience: null
+  auto_resume_from_checkpoint: false
+
+  gradient_checkpointing: true
+  gradient_checkpointing_mode: torch
+  gradient_checkpointing_kwargs:
+    use_reentrant: false
+  torch_empty_cache_steps: 10
+  step_empty_cache_enabled: true
+  step_empty_cache_interval: 10
+  step_empty_cache_offset: 0
+
+  loss_mode: linear_ce
+  loss_chunk_size: 512
+  loss_checkpoint_chunks: false
+  token_weighting: none
+  train_on_responses_only: true
+
+  save_strategy: steps
+  save_steps: 50
+  save_total_limit: 2
+
+  step_telemetry_enabled: true
+  step_telemetry_interval: 1
+  step_telemetry_nvidia_smi: true
+
+lora:
+  r: 32
+  lora_alpha: 32
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - in_proj
+    - out_proj
+    - up_proj
+    - down_proj
+    - gate_proj
+  target_parameters: null
+
+wandb:
+  tags:
+    - sft
+    - lora
+    - nemotron3_nano4b
+    - equation_pure_symbol
+    - small_row_residual
+    - trace_v2
+    - join5
+    - from_089
+    - wsd_scheduler

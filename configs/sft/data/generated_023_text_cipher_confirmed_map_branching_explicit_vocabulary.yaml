@@ -1,0 +1,8 @@
+defaults:
+  - default
+  - _self_
+
+train_dir: data/generated/023_text_cipher_confirmed_map_branching_explicit_vocabulary_from_013/train
+eval_dir: data/generated/023_text_cipher_confirmed_map_branching_explicit_vocabulary_from_013/val
+subset_names:
+  - text_cipher

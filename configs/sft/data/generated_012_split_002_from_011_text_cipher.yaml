@@ -1,0 +1,8 @@
+defaults:
+  - default
+  - _self_
+
+train_dir: data/generated/012_split_002_from_011/train
+eval_dir: data/generated/012_split_002_from_011/val
+subset_names:
+  - text_cipher

@@ -1,0 +1,9 @@
+defaults:
+  - default
+  - _self_
+
+# sft/100 用の最終候補 mixed trace dataset。
+# このセッションで確認・再生成したデータだけを 080 配下に symlink 集約して使う。
+train_dir: data/generated/080_final_mixed_trace_v8_120k_from_056_057_074_079/train
+eval_dir: data/generated/080_final_mixed_trace_v8_120k_from_056_057_074_079/val
+subset_names: null

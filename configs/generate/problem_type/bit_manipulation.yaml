@@ -1,0 +1,6 @@
+_target_: nvidia_nemotron_model_reasoning_challenge.generate.easy_reasoning.ProblemTypeConfig
+problem_type: bit_manipulation
+template_path: configs/generate/templates/bit_manipulation/nemotron_reasoning_en_v1.j2
+reasoning_builder_key: thk_bit
+structured_failure_mode_train: skip
+structured_failure_mode_val: simple

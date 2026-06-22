@@ -1,0 +1,24 @@
+{% set ns = namespace(lines=[]) %}
+{% do ns.lines.append("We need to determine the conversion rule from the examples:") %}
+{% do ns.lines.append("I will put my final answer inside \\boxed{}.") %}
+{% for line in example_lines %}
+{% do ns.lines.append("  " ~ line) %}
+{% endfor %}
+{% do ns.lines.append("") %}
+{% do ns.lines.append("This is Arabic to Roman numeral conversion.") %}
+{% do ns.lines.append("") %}
+{% do ns.lines.append("Reference table (1-100):") %}
+{% for entry in reference_table %}
+{% do ns.lines.append("  " ~ entry.value ~ " = " ~ entry.numeral) %}
+{% endfor %}
+{% do ns.lines.append("") %}
+{% do ns.lines.append("Converting " ~ query_number ~ ":") %}
+{% for step in decomposition_steps %}
+{% do ns.lines.append("  " ~ step.remaining ~ " >= " ~ step.value ~ " -> " ~ step.symbol ~ ", remainder " ~ step.remainder) %}
+{% endfor %}
+{% do ns.lines.append("") %}
+{% do ns.lines.append("Result: " ~ (pieces | join(" ")) ~ " -> " ~ prediction) %}
+{% do ns.lines.append("") %}
+{% do ns.lines.append("I will now return the answer in \\boxed{}") %}
+{% do ns.lines.append("The answer in \\boxed{–} is \\boxed{" ~ prediction ~ "}") %}
+{{ ns.lines | join('\n') }}

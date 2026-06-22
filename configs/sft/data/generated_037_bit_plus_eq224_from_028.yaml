@@ -1,0 +1,7 @@
+defaults:
+  - default
+  - _self_
+
+train_dir: data/generated/037_bit_plus_eq224_from_028/train
+eval_dir: data/generated/037_bit_plus_eq224_from_028/val
+subset_names: null

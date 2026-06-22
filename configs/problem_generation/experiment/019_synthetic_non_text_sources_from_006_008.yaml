@@ -1,0 +1,58 @@
+# @package _global_
+# 目的: sft/100 から train.csv train rows を抜いた synthetic-only mixed SFT 用に、
+# pure-symbol と text 以外の source problem を多めに生成する。
+
+defaults:
+  - /problem_type@problem_types.bit_manipulation: bit_manipulation
+  - /problem_type@problem_types.equation_transformation_numeric: equation_transformation
+  - /problem_type@problem_types.unit_conversion: unit_conversion
+  - /problem_type@problem_types.physics_gravity: physics_gravity
+  - /problem_type@problem_types.numeral_system: numeral_system
+
+name: 019_synthetic_non_text_sources_from_006_008
+output_dir: outputs/problem_generation/${name}
+dataset_dir: data/problem_generation/${name}
+problem_type_order:
+  - bit_manipulation
+  - equation_transformation_numeric
+  - unit_conversion
+  - physics_gravity
+  - numeral_system
+problem_types:
+  bit_manipulation:
+    prior_path: configs/problem_generation/prior/bit_manipulation_v001.yaml
+    train_source_file: data/nvidia-nemotron-model-reasoning-challenge/train.csv
+    require_solver_consistency: false
+    difficulty_prior:
+      "1": 145
+      "2": 1427
+    generate_count: 80000
+    max_attempts: 256
+    random_seed: 101
+  equation_transformation_numeric:
+    generator_key: numeric
+    prior_path: outputs/problem_generation/002_equation_transformation_numeric_prior_from_002/prior.yaml
+    train_source_file: data/nvidia-nemotron-model-reasoning-challenge/train.csv
+    difficulty_prior:
+      simple: 4
+      complex: 1
+      no_local_evidence: 1
+    generate_count: 20000
+    max_attempts: 256
+    random_seed: 1029
+    n_jobs: 16
+  unit_conversion:
+    prior_path: outputs/problem_analysis/004_easy_rehearsal_stats/unit_conversion/record_stats.csv
+    train_source_file: data/nvidia-nemotron-model-reasoning-challenge/train.csv
+    generate_count: 10000
+    random_seed: 901
+  physics_gravity:
+    prior_path: outputs/problem_analysis/004_easy_rehearsal_stats/physics_gravity/record_stats.csv
+    train_source_file: data/nvidia-nemotron-model-reasoning-challenge/train.csv
+    generate_count: 10000
+    random_seed: 902
+  numeral_system:
+    prior_path: outputs/problem_analysis/004_easy_rehearsal_stats/numeral_system/record_stats.csv
+    train_source_file: data/nvidia-nemotron-model-reasoning-challenge/train.csv
+    generate_count: 10000
+    random_seed: 903

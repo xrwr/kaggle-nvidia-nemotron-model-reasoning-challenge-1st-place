@@ -1,0 +1,7 @@
+defaults:
+  - default
+  - _self_
+
+train_dir: data/generated/060_equation_symbolic_search_state_40k_join10_train_symbols/train
+eval_dir: data/generated/060_equation_symbolic_search_state_40k_join10_train_symbols/val
+subset_names: null

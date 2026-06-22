@@ -1,0 +1,27 @@
+# @package experiment
+# 目的: unseen query operator 約20%を含む 300k 問題から search-state reducer trace を min token なしで生成し、後段で 40k / join 10% / unseen 20% に整える。
+
+name: 059_equation_symbolic_search_state_seen230k_no_min_train_symbols
+problem_file: null
+source_split_dir: data/derived/035_equation_transformation_pure_join_train_sources
+source_split_names:
+  - val
+extra_train_problem_files:
+  - data/problem_generation/015_equation_transformation_pure_symbol_unseen20_300k_train_symbols/equation_transformation.jsonl
+template_name: equation_symbolic_search_state_unseen20_300k_no_min_train_symbols_en_v1
+reasoning_mode: none
+n_jobs: 16
+max_completion_tokens: 7680
+token_overflow_mode_train: skip
+token_overflow_mode_val: simple
+problem_type_order:
+  - equation_transformation
+problem_types:
+  equation_transformation:
+    _target_: nvidia_nemotron_model_reasoning_challenge.generate.easy_reasoning.ProblemTypeConfig
+    problem_type: equation_transformation
+    template_path: configs/generate/templates/equation_transformation/trace_reasoning_symbolic_reducer_search_state_en_v1.j2
+    reasoning_mode: structured
+    reasoning_builder_key: symbolic_reducer
+    structured_failure_mode_train: skip
+    structured_failure_mode_val: simple

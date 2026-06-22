@@ -1,0 +1,8 @@
+defaults:
+  - default
+  - _self_
+
+train_dir: data/generated/004_text_cipher_trace_reasoning_from_001/train
+eval_dir: data/generated/004_text_cipher_trace_reasoning_from_001/val
+subset_names:
+  - text_cipher

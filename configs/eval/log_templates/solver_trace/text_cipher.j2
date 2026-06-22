@@ -1,0 +1,43 @@
+{%- macro render_mappings(entries) -%}
+{%- for entry in entries -%}
+{{ entry.cipher_character }}->{{ entry.plain_character }}{% if not loop.last %}, {% endif %}
+{%- endfor -%}
+{%- endmacro -%}
+{%- macro render_word_matches(entries) -%}
+{%- for entry in entries -%}
+{{ entry.cipher_word }}->{{ entry.plain_word }}{% if not loop.last %}, {% endif %}
+{%- endfor -%}
+{%- endmacro -%}
+{%- macro render_candidates(candidates) -%}
+{%- for candidate in candidates -%}
+{{ candidate }}{% if not loop.last %}, {% endif %}
+{%- endfor -%}
+{%- endmacro -%}
+{%- macro render_attempt(attempt) -%}
+{%- if attempt.kind == "parse_failure" -%}
+Attempt {{ attempt.attempt_number }}: Parse the query text. Failed to read a valid cipher task.
+{%- elif attempt.kind == "mapping_contradiction" -%}
+Attempt {{ attempt.attempt_number }}: Build a partial substitution map from the examples. Failed because the fixed mappings contradict each other.
+{%- elif attempt.kind == "partial_substitution_map" -%}
+Attempt {{ attempt.attempt_number }}: Build a partial substitution map from the examples: {{ render_mappings(attempt.entries) }}.
+{%- elif attempt.kind == "whole_word_matches" -%}
+Attempt {{ attempt.attempt_number }}: In the current candidate vocabulary,{% if attempt.scope == "all" %} each query word has exactly one whole-word match: {% else %} {{ attempt.count_text }} query words already have exactly one whole-word match: {% endif %}{{ render_word_matches(attempt.matches) }}.
+{%- elif attempt.kind == "candidate_search" -%}
+Attempt {{ attempt.attempt_number }}: Select {{ attempt.cipher_word }} by MRV. Found {{ attempt.candidates | length }} candidates: {{ render_candidates(attempt.candidates) }}.
+{%- elif attempt.kind == "branch_test" -%}
+Attempt {{ attempt.attempt_number }}: Test {{ attempt.cipher_word }} -> {{ attempt.plain_word }}.{% if attempt.result == "full_assignment" %} This produces a full assignment: {{ attempt.sentence }}.{% else %} Failed because {{ attempt.reason }}.{% endif %}
+{%- elif attempt.kind == "completed_assignments" -%}
+Attempt {{ attempt.attempt_number }}: Completed {{ attempt.count }} full sentence assignments.
+{%- elif attempt.kind == "rerank" -%}
+Attempt {{ attempt.attempt_number }}: {{ attempt.reason }}
+{%- elif attempt.kind == "no_full_assignment" -%}
+No tested candidate assignment produced a full sentence.
+{%- elif attempt.kind == "verbatim_attempt" -%}
+Attempt {{ attempt.attempt_number }}: {{ attempt.text }}
+{%- else -%}
+{{ attempt.text }}
+{%- endif -%}
+{%- endmacro -%}
+{%- for attempt in attempts %}{{ render_attempt(attempt) }}{% if not loop.last %}
+{% endif %}{% endfor %}{% if attempts %}
+{% endif %}Final answer: \boxed{ {{- final_answer -}}}

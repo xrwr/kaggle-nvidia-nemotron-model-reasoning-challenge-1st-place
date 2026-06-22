@@ -1,0 +1,11 @@
+_target_: nvidia_nemotron_model_reasoning_challenge.problem_generation.config.ProblemGenerationProblemTypeConfig
+problem_type: bit_manipulation
+max_top_words: null
+prior_path: null
+train_source_file: null
+difficulty_prior: null
+require_solver_consistency: false
+generate_count: null
+max_attempts: 64
+example_candidate_pool_size: 64
+random_seed: 0

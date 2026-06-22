@@ -1,0 +1,5 @@
+name: text_cipher_plus_pg001
+train_extra_problem_files:
+  text_cipher:
+    - data/problem_generation/001_text_cipher_generator_baseline/text_cipher.jsonl
+shuffle_seed: ${seed}

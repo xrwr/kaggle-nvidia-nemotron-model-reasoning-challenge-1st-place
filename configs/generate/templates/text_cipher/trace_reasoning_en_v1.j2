@@ -1,0 +1,76 @@
+{%- macro render_mappings(entries) -%}
+{%- for entry in entries -%}
+{{ entry.cipher_character }}->{{ entry.plain_character }}{% if not loop.last %}, {% endif %}
+{%- endfor -%}
+{%- endmacro -%}
+
+{%- macro render_candidates(candidates) -%}
+{%- for candidate in candidates -%}
+{{ candidate }}{% if not loop.last %}, {% endif %}
+{%- endfor -%}
+{%- endmacro -%}
+
+{%- macro render_letters(letters) -%}
+{%- for letter in letters -%}
+{{ letter }}{% if not loop.last %}, {% endif %}
+{%- endfor -%}
+{%- endmacro -%}
+
+{%- macro render_attempt(attempt) -%}
+{%- if attempt.kind == "task_setup" -%}
+We need to decrypt the query from the example pairs. Because this is a character-level substitution task, I should go slowly: first confirm the pattern from the examples, then collect reliable letter mappings, and only after that fill in the remaining unknown letters.
+
+{%- elif attempt.kind == "example_overview" -%}
+Looking across the examples, the word lengths are preserved, repeated words recur in compatible places, and the same cipher letters behave consistently. So a simple substitution cipher is the most plausible starting point.
+
+{%- elif attempt.kind == "example_check" -%}
+Take {{ attempt.cipher_text }} -> {{ attempt.plain_text }}. The word lengths match exactly, so I can compare the letters position by position. {{ attempt.observation }}
+
+{%- elif attempt.kind == "partial_substitution_map" -%}
+From that comparison, I can record the mappings {{ render_mappings(attempt.entries) }}.
+
+{%- elif attempt.kind == "mapping_snapshot" -%}
+So far, the consistent cipher-to-plain map is: {{ render_mappings(attempt.entries) }}.
+
+{%- elif attempt.kind == "target_pattern" -%}
+Applying the current map to the target {{ attempt.cipher_text }}, I get {{ attempt.pattern }}.
+
+{%- elif attempt.kind == "unused_plain_letters" -%}
+The plaintext letters that are still unused are {{ render_letters(attempt.letters) }}.
+
+{%- elif attempt.kind == "candidate_search" -%}
+So the unresolved word {{ attempt.cipher_word }} has pattern {{ attempt.pattern }}, and the plausible candidates are {{ render_candidates(attempt.candidates) }}.
+
+{%- elif attempt.kind == "branch_test" -%}
+Let me test {{ attempt.cipher_word }} -> {{ attempt.plain_word }}.{% if attempt.result == "full_assignment" %} This stays consistent with the substitution map and gives {{ attempt.sentence }}.{% else %} This fails because {{ attempt.reason }}, so I should discard that branch.{% endif %}
+
+{%- elif attempt.kind == "final_choice" -%}
+That leaves {{ attempt.sentence }} as the most coherent decryption.
+
+{%- elif attempt.kind == "parse_failure" -%}
+I could not parse a valid substitution-cipher query from the prompt.
+
+{%- elif attempt.kind == "mapping_contradiction" -%}
+This interpretation cannot be right, because the induced letter mapping contradicts an earlier confirmed mapping.
+
+{%- elif attempt.kind == "no_full_assignment" -%}
+No tested branch yields a complete and consistent sentence.
+
+{%- elif attempt.kind == "verbatim_attempt" -%}
+{{ attempt.text }}
+
+{%- else -%}
+{{ attempt.text }}
+
+{%- endif -%}
+{%- endmacro -%}
+
+{%- if reasoning_attempts and reasoning_attempts | length > 0 -%}
+{%- for attempt in reasoning_attempts -%}
+{{ render_attempt(attempt) }}{% if not loop.last %}
+
+{% endif %}
+{%- endfor -%}
+{%- else -%}
+We need to decrypt the query from the example pairs. Because this is a character-level substitution task, I should first verify the pattern from the examples, then recover a consistent cipher-to-plain mapping, apply it to the target, and use the remaining constraints to resolve any unknown letters.
+{%- endif -%}

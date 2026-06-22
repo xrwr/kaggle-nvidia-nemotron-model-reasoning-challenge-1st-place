@@ -1,0 +1,220 @@
+{%- macro render_mappings(entries) -%}
+{%- for entry in entries -%}
+{{ entry.cipher_character }}->{{ entry.plain_character }}{% if not loop.last %}, {% endif %}
+{%- endfor -%}
+{%- endmacro -%}
+
+{%- macro render_candidates(candidates, limit=None) -%}
+{%- set items = candidates if candidates else [] -%}
+{%- if limit is not none -%}
+{%- set items = items[:limit] -%}
+{%- endif -%}
+{%- for candidate in items -%}
+{{ candidate }}{% if not loop.last %}, {% endif %}
+{%- endfor -%}
+{%- endmacro -%}
+
+{%- macro render_quoted_words(words) -%}
+{%- for word in words -%}
+`{{ word }}`{% if not loop.last %}, {% endif %}
+{%- endfor -%}
+{%- endmacro -%}
+
+{%- macro render_letters(letters) -%}
+{%- for letter in letters -%}
+{{ letter }}{% if not loop.last %}, {% endif %}
+{%- endfor -%}
+{%- endmacro -%}
+
+{%- macro render_words(words) -%}
+{%- for word in words -%}
+{{ word }}{% if not loop.last %}, {% endif %}
+{%- endfor -%}
+{%- endmacro -%}
+
+{%- macro render_bulleted_items(items) -%}
+{%- for item in items -%}
+- {{ item }}{% if not loop.last %}
+
+{% endif %}
+{%- endfor -%}
+{%- endmacro -%}
+
+{%- macro render_char_steps(steps) -%}
+{%- for step in steps -%}
+- {% if step.position is defined and step.position %}{{ step.position }}: {% endif %}`{{ step.cipher_character }}`->`{{ step.plain_character }}`{% if step.status is defined and step.status %} [{{ step.status }}]{% endif %}{% if step.note is defined and step.note %} {{ step.note }}{% endif %}{% if not loop.last %}
+
+{% endif %}
+{%- endfor -%}
+{%- endmacro -%}
+
+{%- macro render_candidate_checks(checks) -%}
+{%- for check in checks -%}
+- `{{ check.candidate }}` -> {% if check.result == "compatible" %}compatible.{% else %}conflicts with the current mapping.{% endif %}{% if not loop.last %}
+
+{% endif %}
+{%- endfor -%}
+{%- endmacro -%}
+
+{%- macro render_attempt(attempt) -%}
+{%- if attempt.kind == "task_setup" -%}
+We need to decrypt the query from the examples. {% if attempt.query_text is defined and attempt.query_text %}Query: `{{ attempt.query_text }}`.{% endif %}{% if attempt.word_count is defined and attempt.word_count %} It has {{ attempt.word_count }} words{% if attempt.word_lengths is defined and attempt.word_lengths %} with lengths {{ render_words(attempt.word_lengths) }}{% endif %}.{% endif %} I should build a confirmed cipher-to-plain map from the examples, then decode the query step by step. If a query character has no confirmed mapping yet, it must stay `?`.
+
+{%- elif attempt.kind == "example_overview" -%}
+The examples fit a simple substitution cipher: word lengths match, repeated letters behave consistently, and the same cipher letters recur with the same plaintext values.
+
+{%- elif attempt.kind == "example_check" -%}
+Example: {{ attempt.cipher_text }} -> {{ attempt.plain_text }}. I should align the words and extract only confirmed character pairs.{% if attempt.observation is defined and attempt.observation %} {{ attempt.observation }}{% endif %}
+
+{%- elif attempt.kind == "example_word_intro" -%}
+Word pair: `{{ attempt.cipher_word }}` -> `{{ attempt.plain_word }}`.
+
+{%- elif attempt.kind == "example_word_char_steps" -%}
+Alignment:
+{{ render_char_steps(attempt.steps) }}
+
+{%- elif attempt.kind == "example_word_mapping_update" -%}
+{% if attempt.new_entries is defined and attempt.new_entries %}New: {{ render_mappings(attempt.new_entries) }}.{% endif %}
+{% if attempt.confirmed_entries is defined and attempt.confirmed_entries %}{% if attempt.new_entries is defined and attempt.new_entries %} Confirmed: {{ render_mappings(attempt.confirmed_entries) }}.{% else %}Confirmed: {{ render_mappings(attempt.confirmed_entries) }}.{% endif %}{% endif %}
+{% if attempt.conflict_entries is defined and attempt.conflict_entries %} Conflict: {{ render_mappings(attempt.conflict_entries) }}.{% endif %}
+
+{%- elif attempt.kind == "mapping_consistency_check" -%}
+Map check: repeated letters stay repeated, confirmed letters do not change, and no new mapping is accepted unless it comes directly from an aligned example pair.
+
+{%- elif attempt.kind == "partial_substitution_map" -%}
+Example summary: {{ render_mappings(attempt.entries) }}.
+
+{%- elif attempt.kind == "mapping_snapshot" -%}
+Confirmed map so far: {{ render_mappings(attempt.entries) }}. Only these confirmed pairs may be used on the query; anything else stays `?`.
+
+{%- elif attempt.kind == "query_restatement" -%}
+Query again: `{{ attempt.query_text }}`.{% if attempt.word_count is defined and attempt.word_count %} {{ attempt.word_count }} words{% if attempt.word_lengths is defined and attempt.word_lengths %}, lengths {{ render_words(attempt.word_lengths) }}{% endif %}.{% endif %}
+
+{%- elif attempt.kind == "target_constraints" -%}
+The plaintext must keep the same word count and word lengths as the query. I should keep fixed words unchanged and resolve the remaining words step by step.
+
+{%- elif attempt.kind == "query_application_intro" -%}
+Now decode the query in order. For each word: copy the exact ciphertext word, apply only confirmed mappings, and leave any unconfirmed position as `?`.
+
+{%- elif attempt.kind == "target_pattern" -%}
+Do not guess the whole query at once; use the explicit word-by-word conversion below.
+
+{%- elif attempt.kind == "decoded_word" -%}
+{% if attempt.word_index is defined and attempt.word_index %}Word {{ attempt.word_index }}: `{{ attempt.cipher_word }}`.{% else %}Word: `{{ attempt.cipher_word }}`.{% endif %}
+{% if attempt.char_steps is defined and attempt.char_steps %}
+Conversion:
+{{ render_char_steps(attempt.char_steps) }}
+{% endif %}
+Decode: `{{ attempt.result_word if attempt.result_word is defined and attempt.result_word else attempt.pattern_or_word }}`.{% if attempt.is_fully_resolved %} Fixed.{% else %} Unconfirmed positions stay `?`.{% endif %}
+
+{%- elif attempt.kind == "decoded_target_summary" -%}
+Current decode: `{{ attempt.pattern }}`. Every non-`?` character must come from the confirmed map.
+
+{%- elif attempt.kind == "fixed_words" -%}
+Fixed words: {{ render_words(attempt.words) }}. They must stay unchanged.
+
+{%- elif attempt.kind == "unresolved_scope" -%}
+Focus now on {{ attempt.scope }}.
+
+{%- elif attempt.kind == "unresolved_words_summary" -%}
+{%- if attempt.words is defined and attempt.words and attempt.words|length > 0 -%}
+Unresolved words:
+{{ render_bulleted_items(attempt.words) }}
+{%- else -%}
+Unresolved words: none.
+{%- endif -%}
+
+{%- elif attempt.kind == "choose_unresolved_word" -%}
+Choose unresolved word:{% if attempt.word_index is defined and attempt.word_index %} word {{ attempt.word_index }}{% endif %}{% if attempt.cipher_word is defined and attempt.cipher_word %} (`{{ attempt.cipher_word }}`){% endif %}.
+
+{%- elif attempt.kind == "candidate_pattern" -%}
+Current pattern from the confirmed map: `{{ attempt.pattern }}`.
+
+{%- elif attempt.kind == "unused_plain_letters" -%}
+Unused plaintext letters: {{ render_letters(attempt.letters) }}.
+
+{%- elif attempt.kind == "fixed_vocabulary_notice" -%}
+Use only the fixed text-cipher vocabulary.
+
+{%- elif attempt.kind == "candidate_search" -%}
+Matching vocabulary words:{% if attempt.candidates is defined and attempt.candidates and attempt.candidates|length > 0 %} {{ render_quoted_words(attempt.candidates) }}.{% else %} none.{% endif %}
+
+{%- elif attempt.kind == "candidate_check" -%}
+Compatibility check:
+{{ render_candidate_checks(attempt.checks) }}
+
+{%- elif attempt.kind == "best_match" -%}
+Best match: `{{ attempt.plain_word }}`.
+
+{%- elif attempt.kind == "mapping_extension_from_candidate" -%}
+This adds new confirmed mappings: {{ render_mappings(attempt.entries) }}.
+
+{%- elif attempt.kind == "updated_decode" -%}
+Updated decode: `{{ attempt.sentence if attempt.sentence is defined and attempt.sentence else attempt.pattern }}`.
+
+{%- elif attempt.kind == "redecode_remaining_intro" -%}
+Update the decode and continue with the remaining unresolved words.
+
+{%- elif attempt.kind == "redecoded_word" -%}
+{% if attempt.word_index is defined and attempt.word_index %}Re-decoded word {{ attempt.word_index }}: `{{ attempt.cipher_word }}`.{% else %}Re-decoded word: `{{ attempt.cipher_word }}`.{% endif %}
+{% if attempt.char_steps is defined and attempt.char_steps %}
+Conversion:
+{{ render_char_steps(attempt.char_steps) }}
+{% endif %}
+Now: `{{ attempt.result_word if attempt.result_word is defined and attempt.result_word else attempt.pattern_or_word }}`.
+
+{%- elif attempt.kind == "remaining_unresolved_summary" -%}
+{%- if attempt.words is defined and attempt.words and attempt.words|length > 0 -%}
+Remaining unresolved words:
+{{ render_bulleted_items(attempt.words) }}
+{%- else -%}
+Remaining unresolved words: none.
+{%- endif -%}
+
+{%- elif attempt.kind == "next_unresolved_word" -%}
+Next unresolved word:{% if attempt.word_index is defined and attempt.word_index %} word {{ attempt.word_index }}{% endif %}{% if attempt.cipher_word is defined and attempt.cipher_word %} (`{{ attempt.cipher_word }}`){% endif %}.
+
+{%- elif attempt.kind == "branch_test" -%}
+Try candidate: `{{ attempt.plain_word }}`{% if attempt.cipher_word is defined and attempt.cipher_word %} for `{{ attempt.cipher_word }}`{% endif %}.
+{% if attempt.sentence is defined and attempt.sentence %}Updated decode: `{{ attempt.sentence }}`.{% endif %}
+{% if attempt.result == "full_assignment" %}
+Remaining unresolved words: none.
+{% elif attempt.result == "reject" or attempt.result == "dead_end" %}
+{% if attempt.reason is defined and attempt.reason %}{{ attempt.reason }}{% else %}No valid option remains for the next unresolved word, so reject `{{ attempt.plain_word }}`.{% endif %}
+{% else %}
+Continue with the remaining unresolved words.
+{% endif %}
+
+{%- elif attempt.kind == "final_choice" -%}
+Final decode: `{{ attempt.sentence }}`.
+
+{%- elif attempt.kind == "final_sanity_check" -%}
+{# intentionally omitted: avoid abstract end-of-trace sanity summaries #}
+
+{%- elif attempt.kind == "parse_failure" -%}
+I could not parse a valid substitution-cipher query from the prompt.
+
+{%- elif attempt.kind == "mapping_contradiction" -%}
+This cannot be right: the induced mapping contradicts an earlier confirmed pair. Re-check the relevant word alignment.
+
+{%- elif attempt.kind == "no_full_assignment" -%}
+No tested option yields a complete and consistent plaintext for the full query.
+
+{%- elif attempt.kind == "verbatim_attempt" -%}
+{{ attempt.text }}
+
+{%- else -%}
+{{ attempt.text }}
+
+{%- endif -%}
+{%- endmacro -%}
+
+{%- if reasoning_attempts and reasoning_attempts | length > 0 -%}
+{%- for attempt in reasoning_attempts -%}
+{{ render_attempt(attempt) }}{% if not loop.last %}
+
+{% endif %}
+{%- endfor -%}
+{%- else -%}
+We need to decrypt the query from the examples. I should build a confirmed cipher-to-plain map from aligned example pairs, then decode the query step by step, leaving any still-unconfirmed position as `?`.
+{%- endif -%}

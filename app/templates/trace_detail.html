@@ -1,0 +1,209 @@
+<style>
+    .trace-detail-stack {
+        display: grid;
+        gap: 16px;
+    }
+
+    .trace-detail-section {
+        display: grid;
+        gap: 8px;
+        padding: 16px;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        background: #f8fafc;
+    }
+
+    .trace-detail-label {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #64748b;
+    }
+
+    .trace-copyable-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .trace-detail-content {
+        margin: 0;
+        color: #111827;
+        font-family: "SF Mono", Monaco, "Courier New", monospace;
+        font-size: 13px;
+        line-height: 1.65;
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+
+    .trace-tokenizer-panel {
+        display: grid;
+        gap: 12px;
+    }
+
+    .trace-copy-source {
+        display: none;
+    }
+
+    .trace-diff-panel {
+        display: grid;
+        gap: 8px;
+        padding: 16px;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        background: #fff;
+    }
+
+    .trace-diff-lines {
+        display: grid;
+        gap: 2px;
+    }
+
+    .trace-diff-line {
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-family: "SF Mono", Monaco, "Courier New", monospace;
+        font-size: 12px;
+        line-height: 1.55;
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+
+    .trace-diff-line.header {
+        background: #e2e8f0;
+        color: #334155;
+    }
+
+    .trace-diff-line.add {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .trace-diff-line.remove {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .trace-diff-line.context {
+        background: #f8fafc;
+        color: #334155;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        .trace-detail-section,
+        .trace-diff-panel {
+            background: #1f2937;
+            border-color: #334155;
+        }
+
+        .trace-detail-label {
+            color: #94a3b8;
+        }
+
+        .trace-detail-content {
+            color: #f8fafc;
+        }
+
+        .trace-diff-line.header,
+        .trace-diff-line.context {
+            background: #334155;
+            color: #e5e7eb;
+        }
+
+        .trace-diff-line.add {
+            background: #064e3b;
+            color: #bbf7d0;
+        }
+
+        .trace-diff-line.remove {
+            background: #7f1d1d;
+            color: #fecaca;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .trace-detail-stack {
+            gap: 12px;
+        }
+
+        .trace-detail-section,
+        .trace-diff-panel {
+            padding: 12px;
+        }
+
+        .trace-detail-content,
+        .trace-diff-line {
+            font-size: 12px;
+            line-height: 1.6;
+        }
+    }
+</style>
+
+{% if trace_detail %}
+<div class="trace-detail-stack">
+    <div class="trace-detail-section">
+        <div class="trace-copyable-header">
+            <div class="trace-detail-label">Prompt</div>
+            <button type="button" class="copy-button" data-copy-target="trace-prompt-copy" data-copy-label="Trace Prompt">Copy</button>
+        </div>
+        <pre id="trace-prompt-copy" class="trace-detail-content">{{ trace_diff.prompt_text if trace_diff else trace_detail.prompt_text }}</pre>
+    </div>
+
+    {% if trace_diff %}
+    <div class="trace-diff-panel">
+        <div class="trace-copyable-header">
+            <div class="trace-detail-label">Trace Diff</div>
+            <button type="button" class="copy-button" data-copy-target="trace-diff-copy" data-copy-label="Trace Diff">Copy</button>
+        </div>
+        <div class="trace-diff-lines">
+            {% for line in trace_diff.lines %}
+            <div class="trace-diff-line {{ line.kind }}">{{ line.text }}</div>
+            {% endfor %}
+        </div>
+        <pre id="trace-diff-copy" class="trace-copy-source">{% for line in trace_diff.lines %}{{ line.text }}{% if not loop.last %}
+{% endif %}{% endfor %}</pre>
+    </div>
+    {% else %}
+    <div class="trace-detail-section">
+        <div class="trace-copyable-header">
+            <div class="trace-detail-label">Trace</div>
+            <button type="button" class="copy-button" data-copy-target="trace-trace-copy" data-copy-label="Trace">Copy</button>
+        </div>
+        <div
+            id="trace-tokenizer-panel"
+            class="trace-tokenizer-panel"
+            data-tokenize-path="{{ tokenizer_state.tokenize_path }}"
+            data-context-limit="{{ tokenizer_state.context_limit }}"
+        >
+            <div class="tokenizer-stats">
+                <div class="tokenizer-stat">
+                    <span class="tokenizer-stat-label">Tokens</span>
+                    <span class="tokenizer-stat-value" id="trace-token-count">0</span>
+                </div>
+                <div class="tokenizer-stat">
+                    <span class="tokenizer-stat-label">Characters</span>
+                    <span class="tokenizer-stat-value" id="trace-character-count">0</span>
+                </div>
+                <div class="tokenizer-stat">
+                    <span class="tokenizer-stat-label">Context</span>
+                    <span class="tokenizer-stat-value" id="trace-context-usage">0.0%</span>
+                </div>
+            </div>
+            <div class="tokenizer-context-bar" aria-hidden="true">
+                <div class="tokenizer-context-fill" id="trace-context-fill"></div>
+            </div>
+            <div id="trace-token-status" class="tokenizer-status"></div>
+            <div id="trace-token-preview" class="tokenizer-preview"></div>
+            <script id="trace-token-text" type="application/json">{{ trace_detail.trace_text | tojson }}</script>
+            <pre id="trace-trace-copy" class="trace-copy-source">{{ trace_detail.trace_text }}</pre>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% else %}
+<div class="empty-list">
+    <div class="empty-item">No trace selected.</div>
+</div>
+{% endif %}

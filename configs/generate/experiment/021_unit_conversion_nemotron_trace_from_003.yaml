@@ -1,0 +1,13 @@
+# @package experiment
+
+name: 021_unit_conversion_nemotron_trace_from_003
+template_name: unit_conversion_nemotron_trace_from_003_en_v1
+reasoning_mode: none
+problem_type_order:
+  - unit_conversion
+problem_types:
+  unit_conversion:
+    _target_: nvidia_nemotron_model_reasoning_challenge.generate.easy_reasoning.ProblemTypeConfig
+    problem_type: unit_conversion
+    template_path: configs/generate/templates/unit_conversion/easy_reasoning_en_v1.j2
+    reasoning_mode: structured

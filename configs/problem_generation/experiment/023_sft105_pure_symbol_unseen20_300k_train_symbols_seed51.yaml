@@ -1,0 +1,23 @@
+# @package _global_
+# 目的: sft/105 の pure-symbol 40k trace 用に、train.csv の記号集合で unseen 約20% の新規 source を seed 51 で生成する。
+
+defaults:
+  - /problem_type@problem_types.equation_transformation: equation_transformation
+
+name: 023_sft105_pure_symbol_unseen20_300k_train_symbols_seed51
+analysis_source_file: null
+problem_type_order:
+  - equation_transformation
+problem_types:
+  equation_transformation:
+    generator_key: pure_symbol
+    prior_path: outputs/problem_generation/002_equation_transformation_numeric_prior_from_002/prior.yaml
+    train_source_file: data/nvidia-nemotron-model-reasoning-challenge/train.csv
+    difficulty_prior:
+      complex: 48
+      no_local_evidence: 186
+      simple: 515
+    generate_count: 300000
+    max_attempts: 2048
+    random_seed: 51
+    n_jobs: 16

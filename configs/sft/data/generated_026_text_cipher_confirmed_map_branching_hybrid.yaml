@@ -1,0 +1,8 @@
+defaults:
+  - default
+  - _self_
+
+train_dir: data/generated/026_text_cipher_confirmed_map_branching_hybrid_from_023/train
+eval_dir: data/generated/026_text_cipher_confirmed_map_branching_hybrid_from_023/val
+subset_names:
+  - text_cipher

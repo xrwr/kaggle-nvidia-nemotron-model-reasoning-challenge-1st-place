@@ -1,0 +1,4 @@
+name: quarter
+train_fraction: 0.25
+train_count: null
+puzzle_types: null

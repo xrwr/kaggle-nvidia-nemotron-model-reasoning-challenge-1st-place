@@ -1,0 +1,18 @@
+# @package experiment
+
+name: 029_bit_manipulation_hex_trace_pg004_from_028
+problem_file: data/problem_generation/004_bit_manipulation_generator_13k_from_003/bit_manipulation.jsonl
+source_split_dir: null
+template_name: bit_manipulation_hex_trace_pg004_from_028_en_v1
+reasoning_mode: none
+problem_type_order:
+  - bit_manipulation
+problem_types:
+  bit_manipulation:
+    _target_: nvidia_nemotron_model_reasoning_challenge.generate.easy_reasoning.ProblemTypeConfig
+    problem_type: bit_manipulation
+    template_path: configs/generate/templates/bit_manipulation/nemotron_reasoning_hex_en_v1.j2
+    reasoning_mode: structured
+    reasoning_builder_key: thk_bit
+    structured_failure_mode_train: skip
+    structured_failure_mode_val: simple

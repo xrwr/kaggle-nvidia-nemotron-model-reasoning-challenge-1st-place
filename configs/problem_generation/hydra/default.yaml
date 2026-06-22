@@ -1,0 +1,7 @@
+# @package hydra
+run:
+  dir: ${output_dir}
+sweep:
+  dir: ${output_dir}
+  subdir: multirun/${hydra.job.num}
+output_subdir: hydra

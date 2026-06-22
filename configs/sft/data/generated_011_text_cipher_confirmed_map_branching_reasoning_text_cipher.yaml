@@ -1,0 +1,8 @@
+defaults:
+  - default
+  - _self_
+
+train_dir: data/generated/011_text_cipher_confirmed_map_branching_reasoning_from_001/train
+eval_dir: data/generated/011_text_cipher_confirmed_map_branching_reasoning_from_001/val
+subset_names:
+  - text_cipher

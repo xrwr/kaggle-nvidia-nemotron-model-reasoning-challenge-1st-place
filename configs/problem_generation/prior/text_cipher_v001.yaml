@@ -1,0 +1,714 @@
+version: text_cipher_v001
+lexicon_by_class:
+  DET:
+  - the
+  ADJ:
+  - ancient
+  - bright
+  - clever
+  - colorful
+  - curious
+  - dark
+  - golden
+  - hidden
+  - magical
+  - mysterious
+  - silver
+  - strange
+  - wise
+  NOUN:
+  - alice
+  - bird
+  - book
+  - castle
+  - cat
+  - cave
+  - crystal
+  - door
+  - dragon
+  - forest
+  - garden
+  - hatter
+  - island
+  - key
+  - king
+  - knight
+  - library
+  - map
+  - message
+  - mirror
+  - mountain
+  - mouse
+  - ocean
+  - palace
+  - potion
+  - princess
+  - puzzle
+  - queen
+  - rabbit
+  - school
+  - secret
+  - story
+  - student
+  - teacher
+  - tower
+  - treasure
+  - turtle
+  - valley
+  - village
+  - wizard
+  - wonderland
+  VERB:
+  - chases
+  - creates
+  - discovers
+  - draws
+  - dreams
+  - explores
+  - follows
+  - found
+  - imagines
+  - reads
+  - sees
+  - studies
+  - watches
+  - writes
+  PREP:
+  - above
+  - around
+  - beyond
+  - in
+  - inside
+  - near
+  - through
+  - under
+query_templates:
+  NOUN_VERB_NOUN:
+    pattern:
+    - NOUN
+    - VERB
+    - NOUN
+    weight: 372
+    slot_word_weights:
+      '0':
+        teacher: 35
+        bird: 31
+        queen: 28
+        cat: 27
+        dragon: 27
+        hatter: 25
+        student: 25
+        wizard: 25
+        mouse: 23
+        rabbit: 23
+        turtle: 23
+        alice: 22
+        king: 21
+        knight: 19
+        princess: 18
+      '1':
+        follows: 34
+        chases: 29
+        creates: 29
+        reads: 29
+        studies: 29
+        writes: 29
+        found: 28
+        imagines: 27
+        explores: 26
+        watches: 26
+        discovers: 23
+        draws: 22
+        dreams: 21
+        sees: 20
+      '2':
+        key: 32
+        potion: 32
+        secret: 32
+        puzzle: 30
+        treasure: 30
+        castle: 29
+        door: 26
+        mirror: 26
+        book: 25
+        garden: 25
+        story: 24
+        message: 17
+        crystal: 16
+        forest: 15
+        map: 13
+  NOUN_VERB_PREP_NOUN:
+    pattern:
+    - NOUN
+    - VERB
+    - PREP
+    - NOUN
+    weight: 426
+    slot_word_weights:
+      '0':
+        dragon: 40
+        king: 38
+        teacher: 38
+        student: 36
+        queen: 32
+        rabbit: 29
+        hatter: 27
+        turtle: 27
+        wizard: 27
+        alice: 25
+        princess: 24
+        knight: 23
+        mouse: 23
+        bird: 19
+        cat: 18
+      '1':
+        creates: 34
+        explores: 34
+        writes: 34
+        follows: 33
+        found: 33
+        watches: 33
+        sees: 32
+        discovers: 31
+        studies: 31
+        draws: 29
+        reads: 29
+        chases: 27
+        dreams: 27
+        imagines: 19
+      '2':
+        beyond: 57
+        inside: 57
+        around: 56
+        in: 56
+        above: 55
+        near: 49
+        through: 48
+        under: 48
+      '3':
+        garden: 40
+        castle: 38
+        village: 38
+        mountain: 35
+        wonderland: 33
+        cave: 31
+        school: 30
+        island: 28
+        valley: 28
+        forest: 27
+        palace: 26
+        library: 25
+        ocean: 25
+        tower: 22
+  DET_ADJ_NOUN_VERB:
+    pattern:
+    - DET
+    - ADJ
+    - NOUN
+    - VERB
+    weight: 389
+    slot_word_weights:
+      '0':
+        the: 389
+      '1':
+        colorful: 39
+        clever: 33
+        dark: 30
+        hidden: 30
+        silver: 30
+        wise: 29
+        bright: 28
+        curious: 28
+        secret: 28
+        ancient: 26
+        golden: 25
+        mysterious: 25
+        magical: 20
+        strange: 18
+      '2':
+        rabbit: 34
+        dragon: 31
+        mouse: 31
+        student: 31
+        knight: 30
+        hatter: 29
+        princess: 28
+        king: 27
+        alice: 23
+        bird: 23
+        queen: 23
+        teacher: 21
+        wizard: 20
+        cat: 19
+        turtle: 19
+      '3':
+        draws: 37
+        creates: 32
+        discovers: 31
+        dreams: 31
+        follows: 30
+        sees: 30
+        writes: 29
+        reads: 28
+        chases: 26
+        found: 25
+        imagines: 25
+        explores: 23
+        watches: 22
+        studies: 20
+  NOUN_VERB_DET_ADJ_NOUN:
+    pattern:
+    - NOUN
+    - VERB
+    - DET
+    - ADJ
+    - NOUN
+    weight: 352
+    slot_word_weights:
+      '0':
+        mouse: 32
+        teacher: 30
+        dragon: 28
+        knight: 27
+        rabbit: 26
+        bird: 25
+        turtle: 25
+        cat: 23
+        wizard: 23
+        hatter: 22
+        queen: 21
+        student: 21
+        king: 19
+        alice: 15
+        princess: 15
+      '1':
+        dreams: 30
+        studies: 30
+        writes: 30
+        draws: 29
+        follows: 29
+        discovers: 26
+        imagines: 25
+        chases: 24
+        found: 24
+        creates: 23
+        sees: 23
+        watches: 23
+        reads: 20
+        explores: 16
+      '2':
+        the: 352
+      '3':
+        bright: 39
+        dark: 32
+        clever: 31
+        colorful: 31
+        curious: 28
+        silver: 28
+        hidden: 26
+        magical: 26
+        strange: 26
+        wise: 25
+        golden: 24
+        mysterious: 23
+        ancient: 13
+      '4':
+        book: 35
+        puzzle: 33
+        mirror: 30
+        key: 29
+        treasure: 28
+        crystal: 24
+        forest: 24
+        map: 22
+        castle: 21
+        door: 21
+        message: 21
+        garden: 19
+        story: 16
+        potion: 15
+        secret: 14
+  NOUN_VERB_DET_NOUN_NOUN:
+    pattern:
+    - NOUN
+    - VERB
+    - DET
+    - NOUN
+    - NOUN
+    weight: 37
+    slot_word_weights:
+      '0':
+        knight: 4
+        turtle: 4
+        bird: 3
+        dragon: 3
+        king: 3
+        rabbit: 3
+        student: 3
+        teacher: 3
+        wizard: 3
+        alice: 2
+        mouse: 2
+        princess: 2
+        hatter: 1
+        queen: 1
+      '1':
+        chases: 4
+        follows: 4
+        studies: 4
+        creates: 3
+        discovers: 3
+        explores: 3
+        imagines: 3
+        reads: 3
+        draws: 2
+        dreams: 2
+        found: 2
+        sees: 2
+        watches: 1
+        writes: 1
+      '2':
+        the: 37
+      '3':
+        secret: 37
+      '4':
+        book: 5
+        potion: 5
+        map: 4
+        mirror: 4
+        puzzle: 4
+        garden: 3
+        key: 3
+        castle: 2
+        door: 2
+        story: 2
+        message: 1
+        secret: 1
+        treasure: 1
+example_templates:
+  NOUN_VERB_NOUN:
+    pattern:
+    - NOUN
+    - VERB
+    - NOUN
+    weight: 1597
+    slot_word_weights:
+      '0':
+        knight: 120
+        queen: 119
+        teacher: 118
+        turtle: 118
+        wizard: 112
+        hatter: 107
+        princess: 107
+        rabbit: 107
+        dragon: 106
+        student: 106
+        mouse: 105
+        cat: 94
+        alice: 93
+        king: 93
+        bird: 92
+      '1':
+        chases: 138
+        sees: 126
+        creates: 124
+        follows: 122
+        imagines: 119
+        writes: 119
+        dreams: 117
+        draws: 110
+        reads: 110
+        discovers: 109
+        found: 107
+        studies: 105
+        watches: 103
+        explores: 88
+      '2':
+        crystal: 120
+        key: 120
+        map: 119
+        puzzle: 117
+        forest: 112
+        secret: 109
+        castle: 105
+        mirror: 105
+        potion: 103
+        treasure: 102
+        message: 101
+        book: 100
+        garden: 100
+        story: 95
+        door: 89
+  NOUN_VERB_PREP_NOUN:
+    pattern:
+    - NOUN
+    - VERB
+    - PREP
+    - NOUN
+    weight: 1566
+    slot_word_weights:
+      '0':
+        rabbit: 121
+        teacher: 120
+        alice: 113
+        king: 113
+        wizard: 113
+        knight: 110
+        cat: 107
+        queen: 107
+        hatter: 103
+        princess: 102
+        turtle: 95
+        mouse: 94
+        bird: 90
+        dragon: 89
+        student: 89
+      '1':
+        studies: 120
+        draws: 117
+        creates: 116
+        found: 116
+        reads: 115
+        chases: 113
+        dreams: 113
+        sees: 111
+        watches: 111
+        discovers: 110
+        follows: 109
+        imagines: 109
+        writes: 107
+        explores: 99
+      '2':
+        in: 212
+        under: 206
+        inside: 195
+        near: 195
+        around: 193
+        through: 193
+        beyond: 190
+        above: 182
+      '3':
+        tower: 133
+        forest: 121
+        garden: 121
+        library: 120
+        mountain: 119
+        valley: 116
+        school: 114
+        island: 109
+        cave: 107
+        palace: 104
+        ocean: 103
+        castle: 100
+        village: 100
+        wonderland: 99
+  DET_ADJ_NOUN_VERB:
+    pattern:
+    - DET
+    - ADJ
+    - NOUN
+    - VERB
+    weight: 1539
+    slot_word_weights:
+      '0':
+        the: 1539
+      '1':
+        wise: 127
+        hidden: 125
+        dark: 120
+        ancient: 117
+        silver: 114
+        bright: 112
+        mysterious: 112
+        colorful: 111
+        strange: 107
+        clever: 105
+        curious: 102
+        golden: 99
+        secret: 95
+        magical: 93
+      '2':
+        alice: 119
+        student: 119
+        dragon: 110
+        mouse: 110
+        teacher: 110
+        turtle: 110
+        wizard: 105
+        hatter: 104
+        knight: 100
+        queen: 100
+        bird: 98
+        cat: 97
+        rabbit: 96
+        princess: 81
+        king: 80
+      '3':
+        dreams: 124
+        sees: 122
+        draws: 120
+        reads: 119
+        writes: 117
+        found: 115
+        discovers: 110
+        studies: 110
+        imagines: 107
+        watches: 104
+        creates: 103
+        explores: 101
+        follows: 100
+        chases: 87
+  NOUN_VERB_DET_ADJ_NOUN:
+    pattern:
+    - NOUN
+    - VERB
+    - DET
+    - ADJ
+    - NOUN
+    weight: 1493
+    slot_word_weights:
+      '0':
+        student: 115
+        hatter: 113
+        king: 106
+        bird: 104
+        dragon: 102
+        cat: 100
+        mouse: 100
+        princess: 100
+        wizard: 100
+        knight: 96
+        alice: 95
+        rabbit: 95
+        queen: 92
+        teacher: 88
+        turtle: 87
+      '1':
+        found: 128
+        studies: 124
+        creates: 122
+        dreams: 117
+        watches: 112
+        explores: 108
+        draws: 104
+        reads: 104
+        writes: 101
+        imagines: 100
+        chases: 98
+        sees: 96
+        follows: 94
+        discovers: 85
+      '2':
+        the: 1493
+      '3':
+        strange: 136
+        curious: 127
+        silver: 124
+        colorful: 121
+        hidden: 117
+        magical: 117
+        bright: 114
+        dark: 114
+        golden: 112
+        wise: 111
+        clever: 103
+        ancient: 102
+        mysterious: 95
+      '4':
+        book: 111
+        castle: 109
+        treasure: 106
+        secret: 104
+        garden: 100
+        message: 100
+        door: 99
+        puzzle: 99
+        key: 98
+        map: 98
+        crystal: 97
+        potion: 97
+        forest: 96
+        mirror: 96
+        story: 83
+  NOUN_VERB_DET_NOUN_NOUN:
+    pattern:
+    - NOUN
+    - VERB
+    - DET
+    - NOUN
+    - NOUN
+    weight: 109
+    slot_word_weights:
+      '0':
+        teacher: 13
+        knight: 11
+        hatter: 9
+        bird: 8
+        dragon: 8
+        princess: 8
+        queen: 8
+        turtle: 8
+        king: 7
+        alice: 6
+        mouse: 5
+        rabbit: 5
+        student: 5
+        cat: 4
+        wizard: 4
+      '1':
+        discovers: 13
+        follows: 13
+        creates: 12
+        dreams: 10
+        imagines: 10
+        studies: 8
+        draws: 7
+        explores: 7
+        found: 7
+        watches: 6
+        writes: 5
+        chases: 4
+        reads: 4
+        sees: 3
+      '2':
+        the: 109
+      '3':
+        secret: 109
+      '4':
+        crystal: 10
+        key: 10
+        mirror: 10
+        garden: 9
+        potion: 9
+        secret: 8
+        castle: 7
+        forest: 7
+        puzzle: 7
+        door: 6
+        treasure: 6
+        book: 5
+        map: 5
+        message: 5
+        story: 5
+difficulty:
+  example_count_weights:
+    '3': 516
+    '4': 544
+    '5': 516
+  direct_lookup_word_count_weights:
+    '0': 413
+    '1': 653
+    '2': 400
+    '3': 92
+    '4': 18
+  unresolved_query_char_count_weights:
+    '0': 605
+    '1': 498
+    '2': 272
+    '3': 127
+    '4': 36
+    '5': 22
+    '6': 12
+    '7': 3
+    '8': 1

@@ -1,0 +1,4 @@
+name: half
+train_fraction: 0.5
+train_count: null
+puzzle_types: null

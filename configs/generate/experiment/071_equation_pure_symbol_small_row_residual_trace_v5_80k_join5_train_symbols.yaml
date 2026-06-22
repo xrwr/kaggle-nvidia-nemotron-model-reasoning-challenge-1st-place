@@ -1,0 +1,37 @@
+# @package experiment
+# 目的: DFS branch 表記を使う pure-symbol small-row residual trace v5 を 80k 件生成する。
+# 既存 015 と追加 016/017 の raw source を使い、join 系 5% を維持する。
+
+name: 071_equation_pure_symbol_small_row_residual_trace_v5_80k_join5_train_symbols
+problem_file: null
+source_split_dir: data/derived/035_equation_transformation_pure_join_train_sources
+source_split_names:
+  - val
+extra_train_problem_files:
+  - data/problem_generation/015_equation_transformation_pure_symbol_unseen20_300k_train_symbols/equation_transformation.jsonl
+  - data/problem_generation/016_equation_transformation_pure_symbol_unseen20_500k_train_symbols_seed48/equation_transformation.jsonl
+  - data/problem_generation/017_equation_transformation_pure_symbol_unseen20_500k_train_symbols_seed49/equation_transformation.jsonl
+extra_train_problem_limit: 1300000
+template_name: equation_pure_symbol_small_row_residual_trace_v5_80k_join5_train_symbols_en_v1
+reasoning_mode: none
+n_jobs: 16
+incremental_record_write: true
+max_written_records_train: 80000
+metadata_quota_slot_train: pure_symbol_small_row_residual_answer_family
+metadata_quota_train:
+  join_answer: 4000
+  non_join_answer: 76000
+max_completion_tokens: 7680
+token_overflow_mode_train: skip
+token_overflow_mode_val: simple
+problem_type_order:
+  - equation_transformation
+problem_types:
+  equation_transformation:
+    _target_: nvidia_nemotron_model_reasoning_challenge.generate.easy_reasoning.ProblemTypeConfig
+    problem_type: equation_transformation
+    template_path: configs/generate/templates/equation_transformation/trace_reasoning_pure_symbol_small_row_residual_en_v5.j2
+    reasoning_mode: structured
+    reasoning_builder_key: pure_symbol_small_row_residual_v5
+    structured_failure_mode_train: skip
+    structured_failure_mode_val: simple

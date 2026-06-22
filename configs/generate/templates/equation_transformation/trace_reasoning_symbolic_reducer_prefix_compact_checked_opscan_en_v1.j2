@@ -1,0 +1,105 @@
+{% macro map_step(step) -%}
+{%- if step.status == "reserved operator" -%}
+{{ step.raw }} {{ step.raw }} op
+{%- elif step.status.startswith("new ") -%}
+{{ step.raw }} {{ step.status | replace("new ", "") }} new
+{%- elif step.status.startswith("already ") -%}
+{{ step.raw }} {{ step.status | replace("already ", "") }} seen
+{%- else -%}
+{{ step.raw }} {{ step.status }}
+{%- endif -%}
+{%- endmacro -%}
+{%- if trace_kind == "message" -%}
+{{ message }}
+{%- elif trace_kind == "unseen_default_join" -%}
+1 Query fast path
+query {{ query_op }}
+seen {{ seen_ops }}
+query seen no
+default_join AB op CD -> ABCD
+{%- elif trace_kind == "direct_join" -%}
+1 Operator scan
+op join join_swap
+{% for row in operator_scan_rows -%}
+{{ row.op }} {{ row.join }} {{ row.join_swap }}
+{% endfor %}
+2 Query
+assume join for {{ query_lhs }}
+{%- elif trace_kind == "arithmetic" -%}
+1 Parse and normalize rows
+
+{% for row in split_rows -%}
+{% set block = normalization_blocks[loop.index0] -%}
+{{ row.id }}{% if row.is_query %} query{% endif %}
+split {{ row.split }}
+left {{ row.left }}
+op {{ row.op }}
+right {{ row.right }}
+{% if row.output is not none -%}
+output {{ row.output }}
+{% endif -%}
+map
+{% for step in block.left.steps -%}
+{{ map_step(step) }}
+{% endfor -%}
+{% for step in block.op.steps -%}
+{{ map_step(step) }}
+{% endfor -%}
+{% for step in block.right.steps -%}
+{{ map_step(step) }}
+{% endfor -%}
+{% if block.output is not none -%}
+{% for step in block.output.steps -%}
+{{ map_step(step) }}
+{% endfor -%}
+{% endif -%}
+normalized {{ block.row }}
+{% if block.output is not none -%}
+rhs_edge {{ block.rhs_edge }}
+rhs_mag_len {{ block.rhs_mag_len }}
+{% endif %}
+{% endfor -%}
+final_map
+{% for symbol in symbol_rows -%}
+{{ symbol.raw }} {{ symbol.name }}
+{% endfor %}
+2 Operator scan
+
+example{% for row in split_rows if not row.is_query %} {{ row.op }}{% endfor %}
+seen {{ seen_ops }}
+query {{ query_op }}
+{% if query_op in seen_ops.split() -%}
+query seen yes
+{% else -%}
+query seen no
+{% endif -%}
+reserved {{ reserved_operators }}
+
+op join join_swap decision
+{% for row in operator_scan_rows -%}
+{{ row.op }} {{ row.join }} {{ row.join_swap }} {{ row.decision }}
+{% endfor %}
+{% set rule_state = namespace(skip_unsupported=false) -%}
+{% for line in rule_candidate_lines -%}
+{% if line == "Unsupported rules omitted" -%}
+{% set rule_state.skip_unsupported = true -%}
+{% elif not rule_state.skip_unsupported -%}
+{% if line == "4 Rule candidates before search" -%}
+3 Rule candidates before search
+{% elif line == "rule_cost = stat_cost + len_cost + surface_cost" -%}
+rule_cost stat_cost len_cost surface_cost
+{% else -%}
+{{ line | replace("=", " ") }}
+{% endif -%}
+{% endif -%}
+{% endfor %}
+4 Pivot selection
+
+pivot_unknown full_unknown plus 0.1 varying
+pivot_cost 30 pivot_unknown plus active
+id pivot_unknown active cost
+{% for row in pivot_rows -%}
+{{ row.id }} {{ row.pivot_unknown }} {{ row.active }} {{ row.cost }}
+{% endfor %}
+Stop before search.
+{%- endif -%}

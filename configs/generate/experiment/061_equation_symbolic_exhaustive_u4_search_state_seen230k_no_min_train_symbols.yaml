@@ -1,0 +1,27 @@
+# @package experiment
+# 目的: sft/071 の search-state trace 形状を保ち、unknown<=4 線形式だけ full-row 全列挙に差し替えた診断用データを生成する。
+
+name: 061_equation_symbolic_exhaustive_u4_search_state_seen230k_no_min_train_symbols
+problem_file: null
+source_split_dir: data/derived/035_equation_transformation_pure_join_train_sources
+source_split_names:
+  - val
+extra_train_problem_files:
+  - data/problem_generation/015_equation_transformation_pure_symbol_unseen20_300k_train_symbols/equation_transformation.jsonl
+template_name: equation_symbolic_exhaustive_u4_search_state_unseen20_300k_no_min_train_symbols_en_v1
+reasoning_mode: none
+n_jobs: 16
+max_completion_tokens: 7680
+token_overflow_mode_train: skip
+token_overflow_mode_val: simple
+problem_type_order:
+  - equation_transformation
+problem_types:
+  equation_transformation:
+    _target_: nvidia_nemotron_model_reasoning_challenge.generate.easy_reasoning.ProblemTypeConfig
+    problem_type: equation_transformation
+    template_path: configs/generate/templates/equation_transformation/trace_reasoning_symbolic_reducer_search_state_exhaustive_upto4_en_v1.j2
+    reasoning_mode: structured
+    reasoning_builder_key: symbolic_reducer_exhaustive_upto4
+    structured_failure_mode_train: skip
+    structured_failure_mode_val: simple

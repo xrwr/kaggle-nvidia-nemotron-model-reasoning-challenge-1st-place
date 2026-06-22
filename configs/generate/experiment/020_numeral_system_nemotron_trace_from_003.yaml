@@ -1,0 +1,13 @@
+# @package experiment
+
+name: 020_numeral_system_nemotron_trace_from_003
+template_name: numeral_system_nemotron_trace_from_003_en_v1
+reasoning_mode: none
+problem_type_order:
+  - numeral_system
+problem_types:
+  numeral_system:
+    _target_: nvidia_nemotron_model_reasoning_challenge.generate.easy_reasoning.ProblemTypeConfig
+    problem_type: numeral_system
+    template_path: configs/generate/templates/numeral_system/easy_reasoning_en_v1.j2
+    reasoning_mode: structured

@@ -1,0 +1,8 @@
+defaults:
+  - default
+  - _self_
+
+train_dir: data/generated/031_bit_manipulation_compact_stage1_10k_trace_anyway/train
+eval_dir: data/generated/031_bit_manipulation_compact_stage1_10k_trace_anyway/val
+subset_names:
+  - bit_manipulation

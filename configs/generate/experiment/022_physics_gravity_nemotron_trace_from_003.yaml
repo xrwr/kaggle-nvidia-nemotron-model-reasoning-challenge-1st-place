@@ -1,0 +1,13 @@
+# @package experiment
+
+name: 022_physics_gravity_nemotron_trace_from_003
+template_name: physics_gravity_nemotron_trace_from_003_en_v1
+reasoning_mode: none
+problem_type_order:
+  - physics_gravity
+problem_types:
+  physics_gravity:
+    _target_: nvidia_nemotron_model_reasoning_challenge.generate.easy_reasoning.ProblemTypeConfig
+    problem_type: physics_gravity
+    template_path: configs/generate/templates/physics_gravity/easy_reasoning_en_v1.j2
+    reasoning_mode: structured

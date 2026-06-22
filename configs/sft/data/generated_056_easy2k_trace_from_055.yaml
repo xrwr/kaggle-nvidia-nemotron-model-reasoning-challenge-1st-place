@@ -1,0 +1,9 @@
+defaults:
+  - default
+  - _self_
+
+# 055 の mixed trace dataset に、043_easy_rehearsal_thk_trace_pg008 の
+# reasoning_content 付き easy rehearsal を追加した merge dataset。
+train_dir: data/generated/056_easy2k_trace_from_055/train
+eval_dir: data/generated/056_easy2k_trace_from_055/val
+subset_names: null

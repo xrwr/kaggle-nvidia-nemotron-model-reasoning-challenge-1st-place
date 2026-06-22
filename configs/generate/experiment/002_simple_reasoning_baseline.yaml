@@ -1,0 +1,3 @@
+name: 002_simple_reasoning_baseline
+template_name: simple_reasoning_baseline_en_v1
+reasoning_mode: simple

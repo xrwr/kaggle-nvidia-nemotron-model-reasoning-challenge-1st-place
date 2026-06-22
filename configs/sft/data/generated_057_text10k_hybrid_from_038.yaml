@@ -1,0 +1,8 @@
+defaults:
+  - default
+  - _self_
+
+# 038 の train/val と PG006 synthetic に、新規 PG009 text_cipher 10000 件を追加した text-only dataset。
+train_dir: data/generated/057_text10k_hybrid_from_038/train
+eval_dir: data/generated/057_text10k_hybrid_from_038/val
+subset_names: null

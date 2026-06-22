@@ -1,0 +1,8 @@
+defaults:
+  - default
+  - _self_
+
+# sft/105 用の全新規 synthetic-only mixed dataset。
+train_dir: data/generated/087_synthetic_continuation_trace_v8_catalog_bit_140k_from_086_087_088_089_090/train
+eval_dir: data/generated/087_synthetic_continuation_trace_v8_catalog_bit_140k_from_086_087_088_089_090/val
+subset_names: null

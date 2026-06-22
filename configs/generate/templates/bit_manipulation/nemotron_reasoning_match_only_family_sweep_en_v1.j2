@@ -1,0 +1,168 @@
+{% set ns = namespace(lines=[]) %}
+{% for block in reasoning_blocks %}
+{% if loop.index0 > 0 %}
+{% do ns.lines.append("") %}
+{% endif %}
+{% if block.kind == "parse_failure" %}
+{% do ns.lines.append("We need to deduce the transformation by matching the example outputs.") %}
+{% do ns.lines.append("Failed to read a valid 8-bit task.") %}
+{% elif block.kind == "intro" %}
+{% do ns.lines.append("We need to deduce the transformation by matching the example outputs.") %}
+{% do ns.lines.append("I will put my final answer inside \\boxed{}.") %}
+{% elif block.kind == "bit_examples" and block.label == "Input" %}
+{% do ns.lines.append("Input columns") %}
+{% for bit_index in range(8) %}
+{% set col = namespace(bits="") %}
+{% for example in block.examples %}
+{% set col.bits = col.bits ~ example.bits[bit_index] %}
+{% endfor %}
+{% do ns.lines.append(bit_index ~ " " ~ col.bits ~ "->" ~ (col.bits | bit_hex)) %}
+{% endfor %}
+{% elif block.kind == "output_columns" %}
+{% do ns.lines.append("Output columns") %}
+{% for row in block.columns %}
+{% do ns.lines.append(row.bit_index ~ " " ~ row.col ~ "->" ~ (row.col | bit_hex)) %}
+{% endfor %}
+{% elif block.kind == "matching_legend" %}
+{% do ns.lines.append("When matching output") %}
+{% do ns.lines.append("x: not in operator") %}
+{% do ns.lines.append("y: wrong position") %}
+{% elif block.kind == "family_section" %}
+{% do ns.lines.append(block.family_name) %}
+{% do ns.lines.append("Matched rows") %}
+{% set matched = namespace(any=false) %}
+{% for group in block.record_groups %}
+{% for row in group %}
+{% if row.matches %}
+{% set compact_label = row.label.split(" ")[0] %}
+{% do ns.lines.append(compact_label ~ "->" ~ (row.col | bit_hex) ~ " match" ~ (row.matches | join(""))) %}
+{% set matched.any = true %}
+{% endif %}
+{% endfor %}
+{% endfor %}
+{% if not matched.any %}
+{% do ns.lines.append("none") %}
+{% endif %}
+{% do ns.lines.append("") %}
+{% do ns.lines.append("Matching output") %}
+{% set absent = namespace(indices=[]) %}
+{% for row in block.matching_output_rows %}
+{% if not row.candidates %}
+{% do absent.indices.append(row.output_index) %}
+{% endif %}
+{% endfor %}
+{% if absent.indices %}
+{% do ns.lines.append("Absent:" ~ (absent.indices | join(""))) %}
+{% endif %}
+{% for row in block.matching_output_rows %}
+{% if row.candidates %}
+{% do ns.lines.append(row.output_index ~ " " ~ (row.display_candidates | join(" "))) %}
+{% endif %}
+{% endfor %}
+{% do ns.lines.append("") %}
+{% do ns.lines.append("Left") %}
+{% for line in block.left_lines %}
+{% do ns.lines.append(line) %}
+{% endfor %}
+{% do ns.lines.append("Best: " ~ block.left_best) %}
+{% do ns.lines.append("") %}
+{% do ns.lines.append("Right") %}
+{% for line in block.right_lines %}
+{% do ns.lines.append(line) %}
+{% endfor %}
+{% do ns.lines.append("Best: " ~ block.right_best) %}
+{% elif block.kind == "selection_summary" %}
+{% do ns.lines.append("Selecting") %}
+{% do ns.lines.append("") %}
+{% do ns.lines.append("Lefts") %}
+{% for row in block.lefts %}
+{% do ns.lines.append(row.name ~ " " ~ row.best) %}
+{% endfor %}
+{% do ns.lines.append("") %}
+{% do ns.lines.append("Rights") %}
+{% for row in block.rights %}
+{% do ns.lines.append(row.name ~ " " ~ row.best) %}
+{% endfor %}
+{% do ns.lines.append("") %}
+{% do ns.lines.append("Left longest: " ~ block.left_longest) %}
+{% do ns.lines.append("Right longest: " ~ block.right_longest) %}
+{% do ns.lines.append("") %}
+{% set left_winner_parts = [] %}
+{% for row in block.lefts %}
+{% do left_winner_parts.append(row.name ~ " " ~ ("yes" if row.name == block.left_winner_name else "no")) %}
+{% endfor %}
+{% set right_winner_parts = [] %}
+{% for row in block.rights %}
+{% do right_winner_parts.append(row.name ~ " " ~ ("yes" if row.name == block.right_winner_name else "no")) %}
+{% endfor %}
+{% if block.winner_order == "right_first" %}
+{% do ns.lines.append("Right winner: " ~ (right_winner_parts | join(", "))) %}
+{% do ns.lines.append("Left winner: " ~ (left_winner_parts | join(", "))) %}
+{% do ns.lines.append("") %}
+{% do ns.lines.append("Best right: " ~ block.right_best_text) %}
+{% do ns.lines.append("Best left: " ~ block.left_best_text) %}
+{% else %}
+{% do ns.lines.append("Left winner: " ~ (left_winner_parts | join(", "))) %}
+{% do ns.lines.append("Right winner: " ~ (right_winner_parts | join(", "))) %}
+{% do ns.lines.append("") %}
+{% do ns.lines.append("Best left: " ~ block.left_best_text) %}
+{% do ns.lines.append("Best right: " ~ block.right_best_text) %}
+{% endif %}
+{% elif block.kind == "truncation_summary" %}
+{% set left_line = "Truncated left: " ~ block.truncated_left ~ (" truncated" if block.left_was_truncated else "") %}
+{% set right_line = "Truncated right: " ~ block.truncated_right ~ (" truncated" if block.right_was_truncated else "") %}
+{% if block.winner_order == "right_first" %}
+{% do ns.lines.append(right_line) %}
+{% do ns.lines.append(left_line) %}
+{% else %}
+{% do ns.lines.append(left_line) %}
+{% do ns.lines.append(right_line) %}
+{% endif %}
+{% elif block.kind == "assignment_rows" %}
+{% do ns.lines.append(block.title) %}
+{% for row in block.rows %}
+{% do ns.lines.append(row.bit_index ~ " " ~ row.display_value) %}
+{% endfor %}
+{% elif block.kind == "matching_section" %}
+{% do ns.lines.append("Matching") %}
+{% for row in block.rows %}
+{% if row.kind == "resolved" %}
+{% do ns.lines.append(row.bit_index ~ " " ~ row.display_value) %}
+{% else %}
+{% do ns.lines.append(row.bit_index ~ " " ~ row.display_value ~ " - " ~ (row.checks | join(", "))) %}
+{% endif %}
+{% endfor %}
+{% elif block.kind == "perfect_match" %}
+{% do ns.lines.append("Perfect match") %}
+{% for row in block.rows %}
+{% do ns.lines.append(row.category_name ~ " " ~ ("yes" if row.is_perfect else "no")) %}
+{% endfor %}
+{% elif block.kind == "apply" %}
+{% do ns.lines.append("Applying to " ~ (block.question_bits | bit_hex)) %}
+{% do ns.lines.append("Input") %}
+{% for row in block.input_rows %}
+{% do ns.lines.append(row.bit_index ~ " " ~ row.bit_value) %}
+{% endfor %}
+{% do ns.lines.append("Output") %}
+{% for row in block.output_rows %}
+{% if row.kind == "default" %}
+{% do ns.lines.append(row.bit_index ~ " default 1 = 1") %}
+{% elif row.kind == "constant" %}
+{% do ns.lines.append(row.bit_index ~ " " ~ row.expr ~ " = " ~ row.constant_value) %}
+{% elif row.kind == "identity" %}
+{% do ns.lines.append(row.bit_index ~ " " ~ row.expr ~ " = " ~ row.value) %}
+{% elif row.kind == "not" %}
+{% do ns.lines.append(row.bit_index ~ " " ~ row.expr ~ " = NOT(" ~ row.value ~ ") = " ~ row.negated_value) %}
+{% elif row.kind == "symmetric_binary" %}
+{% do ns.lines.append(row.bit_index ~ " " ~ row.expr ~ " = " ~ row.family ~ "(" ~ row.left_value ~ "," ~ row.right_value ~ ") = " ~ row.result) %}
+{% elif row.kind == "ternary" %}
+{% do ns.lines.append(row.bit_index ~ " " ~ row.expr ~ " = " ~ row.family ~ "(" ~ row.left_value ~ "," ~ row.middle_value ~ "," ~ row.right_value ~ ") = " ~ row.result) %}
+{% else %}
+{% do ns.lines.append(row.bit_index ~ " " ~ row.expr ~ " = " ~ row.base_family ~ "(" ~ row.left_value ~ ",NOT(" ~ row.right_value ~ ")) = " ~ row.result) %}
+{% endif %}
+{% endfor %}
+{% elif block.kind == "return_boxed" %}
+{% do ns.lines.append("I will now return the answer in \\boxed{}") %}
+{% endif %}
+{% endfor %}
+{{ ns.lines | join('\n') }}

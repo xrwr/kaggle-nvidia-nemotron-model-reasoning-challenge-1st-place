@@ -1,0 +1,22 @@
+# @package _global_
+# 目的: sft/098 の追加学習用に、train.csv の pure-symbol 記号集合で unseen 約20% の 200k 問を seed 50 で生成する。
+defaults:
+  - /problem_type@problem_types.equation_transformation: equation_transformation
+
+name: 018_equation_transformation_pure_symbol_unseen20_200k_train_symbols_seed50
+analysis_source_file: null
+problem_type_order:
+  - equation_transformation
+problem_types:
+  equation_transformation:
+    generator_key: pure_symbol
+    prior_path: outputs/problem_generation/002_equation_transformation_numeric_prior_from_002/prior.yaml
+    train_source_file: data/nvidia-nemotron-model-reasoning-challenge/train.csv
+    difficulty_prior:
+      complex: 48
+      no_local_evidence: 186
+      simple: 515
+    generate_count: 200000
+    max_attempts: 2048
+    random_seed: 50
+    n_jobs: 16

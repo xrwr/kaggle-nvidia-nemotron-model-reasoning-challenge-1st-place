@@ -1,0 +1,7 @@
+defaults:
+  - default
+  - _self_
+
+train_dir: data/generated/070_equation_pure_symbol_small_row_residual_trace_v4_80k_join5_train_symbols/train
+eval_dir: data/generated/070_equation_pure_symbol_small_row_residual_trace_v4_80k_join5_train_symbols/val
+subset_names: null

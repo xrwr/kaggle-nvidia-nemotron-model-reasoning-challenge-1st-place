@@ -1,0 +1,5 @@
+# @package _global_
+defaults:
+  - override /model: nemotron_30b_base
+
+experiment_name: 002_nemotron_base

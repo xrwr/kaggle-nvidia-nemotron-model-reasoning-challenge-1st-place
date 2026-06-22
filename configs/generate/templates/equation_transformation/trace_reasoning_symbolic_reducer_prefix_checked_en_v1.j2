@@ -1,0 +1,138 @@
+{%- if trace_kind == "message" -%}
+{{ message }}
+{%- elif trace_kind == "unseen_default_join" -%}
+1 Query fast path
+query_op {{ query_op }}
+seen_ops {{ seen_ops }}
+query operator is unseen
+default_join AB op CD -> ABCD
+{%- elif trace_kind == "direct_join" -%}
+1 Operator scan
+op join join_swap
+{% for row in operator_scan_rows -%}
+{{ row.op }} {{ row.join }} {{ row.join_swap }}
+{% endfor %}
+2 Query
+assume join for {{ query_lhs }}
+{%- elif trace_kind == "arithmetic" -%}
+1 Source copy
+
+Examples
+
+{% for row in source_rows if not row.is_query -%}
+{{ row.id }}
+{{ row.text }}
+
+{% endfor -%}
+Query
+
+{% for row in source_rows if row.is_query -%}
+{{ row.id }}
+{{ row.text }}
+{% endfor %}
+
+2 Character split and operator slots
+
+{% for row in split_rows -%}
+{{ row.id }}
+split {{ row.split }}
+left {{ row.left }}
+op {{ row.op }}
+right {{ row.right }}
+{% if row.output is not none -%}
+output {{ row.output }}
+{% endif %}
+{% endfor -%}
+Example operators
+
+{% for row in operator_slot_rows -%}
+{{ row.id }} {{ row.op }}
+{% endfor %}
+seen_ops {{ seen_ops }}
+query_op {{ query_op }}
+{{ query_fast_path_decision | replace("; continue", "") }}
+reserved operators {{ reserved_operators }}
+
+3 Normalize rows and build digit map
+
+Start digit map empty.
+Reserved operators are {{ reserved_operators }}.
+
+{% for block in normalization_blocks -%}
+{{ block.id }}{% if block.is_query %} query{% endif %}
+left raw {{ block.left.raw }}
+{% for step in block.left.steps -%}
+{{ step.raw }} {{ step.status }}
+{% endfor -%}
+left normalized {{ block.left.normalized }}
+
+op raw {{ block.op.raw }}
+{% for step in block.op.steps -%}
+{{ step.raw }} {{ step.status }}
+{% endfor -%}
+op normalized {{ block.op.normalized }}
+
+right raw {{ block.right.raw }}
+{% for step in block.right.steps -%}
+{{ step.raw }} {{ step.status }}
+{% endfor -%}
+right normalized {{ block.right.normalized }}
+
+{% if block.output is not none -%}
+output raw {{ block.output.raw }}
+{% for step in block.output.steps -%}
+{{ step.raw }} {{ step.status }}
+{% endfor -%}
+output normalized {{ block.output.normalized }}
+
+{{ block.id }} row
+{{ block.row }}
+rhs_edge {{ block.rhs_edge }}
+rhs_mag_len {{ block.rhs_mag_len }}
+{% else -%}
+{{ block.id }} query row
+{{ block.row }}
+{% endif %}
+
+Current digit map
+{% for symbol in block.current_digit_map -%}
+{{ symbol.raw }} {{ symbol.name }}
+{% endfor %}
+{% endfor -%}
+Final digit map
+
+{% for symbol in symbol_rows -%}
+{{ symbol.raw }} {{ symbol.name }}
+{% endfor %}
+4 Operator scan
+
+op join join_swap decision
+{% for row in operator_scan_rows -%}
+{{ row.op }} {{ row.join }} {{ row.join_swap }} {{ row.decision }}
+{% endfor %}
+{% for line in rule_candidate_lines -%}
+{{ line | replace("4 Rule candidates before search", "5 Rule candidates before search") }}
+{% endfor %}
+6 Deterministic scan
+
+check eq assignment
+{% for row in scan_rows -%}
+{{ row.check }} {{ row.equation }} {{ row.assignment }}
+{% endfor %}
+State after deterministic scan
+{{ deterministic_state }}
+
+7 Pivot selection
+
+pivot_unknown = full_unknown + 0.1*varying
+pivot_cost = 30*pivot_unknown + active
+
+{% for row in pivot_rows -%}
+{{ row.id }}
+pivot_unknown {{ row.pivot_unknown }}
+active {{ row.active }}
+cost {{ row.cost }}
+
+{% endfor -%}
+Stop before search.
+{%- endif -%}

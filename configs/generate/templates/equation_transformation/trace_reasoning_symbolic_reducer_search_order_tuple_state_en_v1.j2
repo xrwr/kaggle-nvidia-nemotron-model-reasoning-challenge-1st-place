@@ -1,0 +1,214 @@
+{% macro map_step(step) -%}
+{%- if step.status == "reserved operator" -%}
+{{ step.raw }} {{ step.raw }} op
+{%- elif step.status.startswith("new ") -%}
+{{ step.raw }} {{ step.status | replace("new ", "") }} new
+{%- elif step.status.startswith("already ") -%}
+{{ step.raw }} {{ step.status | replace("already ", "") }} seen
+{%- else -%}
+{{ step.raw }} {{ step.status }}
+{%- endif -%}
+{%- endmacro -%}
+{%- if trace_kind == "message" -%}
+{{ message }}
+{%- elif trace_kind in ["unseen_default_join", "direct_join"] -%}
+1 Parse and normalize rows
+
+{% for row in split_rows -%}
+{% set block = normalization_blocks[loop.index0] -%}
+{{ row.id }}{% if row.is_query %} query{% endif %}
+split {{ row.split }}
+left {{ row.left }}
+op {{ row.op }}
+right {{ row.right }}
+{% if row.output is not none -%}
+output {{ row.output }}
+{% endif -%}
+map
+{% for step in block.left.steps -%}
+{{ map_step(step) }}
+{% endfor -%}
+{% for step in block.op.steps -%}
+{{ map_step(step) }}
+{% endfor -%}
+{% for step in block.right.steps -%}
+{{ map_step(step) }}
+{% endfor -%}
+{% if block.output is not none -%}
+{% for step in block.output.steps -%}
+{{ map_step(step) }}
+{% endfor -%}
+{% endif -%}
+normalized {{ block.row }}
+{% if block.output is not none -%}
+join {{ block.join }}
+join_swap {{ block.join_swap }}
+rhs_edge {{ block.rhs_edge }}
+rhs_mag_len {{ block.rhs_mag_len }}
+{% endif %}
+{% endfor -%}
+final_map
+{% for symbol in symbol_rows -%}
+{{ symbol.raw }} {{ symbol.name }}
+{% endfor %}
+2 Operator summary
+
+example{% for row in split_rows if not row.is_query %} {{ row.op }}{% endfor %}
+seen {{ seen_ops }}
+query {{ query_op }}
+{% if trace_kind == "direct_join" -%}
+query seen yes
+{% else -%}
+query seen no
+{% endif -%}
+reserved {{ reserved_operators }}
+
+op join_check rhs_edge
+{% for row in operator_scan_rows -%}
+{{ row.op }} {{ row.join_check }} {{ row.rhs_edge }}
+{% endfor %}
+{% if trace_kind == "direct_join" -%}
+query operator is seen; use {{ direct_join_rule }}
+{{ direct_join_rule_text }}
+{% else -%}
+query operator is unseen; use default_join
+default_join: AB op CD -> ABCD
+{% endif -%}
+candidate \boxed{ {{- prediction -}} }
+I will now return the answer in \boxed{}
+\boxed{ {{- prediction -}} }
+{%- elif trace_kind == "arithmetic" -%}
+1 Parse and normalize rows
+
+{% for row in split_rows -%}
+{% set block = normalization_blocks[loop.index0] -%}
+{{ row.id }}{% if row.is_query %} query{% endif %}
+split {{ row.split }}
+left {{ row.left }}
+op {{ row.op }}
+right {{ row.right }}
+{% if row.output is not none -%}
+output {{ row.output }}
+{% endif -%}
+map
+{% for step in block.left.steps -%}
+{{ map_step(step) }}
+{% endfor -%}
+{% for step in block.op.steps -%}
+{{ map_step(step) }}
+{% endfor -%}
+{% for step in block.right.steps -%}
+{{ map_step(step) }}
+{% endfor -%}
+{% if block.output is not none -%}
+{% for step in block.output.steps -%}
+{{ map_step(step) }}
+{% endfor -%}
+{% endif -%}
+normalized {{ block.row }}
+{% if block.output is not none -%}
+join {{ block.join }}
+join_swap {{ block.join_swap }}
+rhs_edge {{ block.rhs_edge }}
+rhs_mag_len {{ block.rhs_mag_len }}
+{% endif %}
+{% endfor -%}
+final_map
+{% for symbol in symbol_rows -%}
+{{ symbol.raw }} {{ symbol.name }}
+{% endfor %}
+2 Operator summary
+
+example{% for row in split_rows if not row.is_query %} {{ row.op }}{% endfor %}
+seen {{ seen_ops }}
+query {{ query_op }}
+{% if query_fast_path.seen -%}
+query seen yes
+{% else -%}
+query seen no
+{% endif -%}
+reserved {{ reserved_operators }}
+
+op join_check rhs_edge
+{% for row in operator_scan_rows -%}
+{{ row.op }} {{ row.join_check }} {{ row.rhs_edge }}
+{% endfor %}
+{% if query_fast_path.seen -%}
+query operator is seen; continue
+{% else -%}
+query operator is unseen; try default_join
+default_join: AB op CD -> ABCD
+candidate \boxed{ {{- query_fast_path.candidate -}} }
+continue search
+{% endif %}
+{% for line in search_state_rule_lines -%}
+{{ line }}
+{% endfor %}
+
+4 Pivot selection
+
+score = unknown_weight - operator_bonus
+{% for line in initial_pivot_score_lines -%}
+{{ line }}
+{% endfor %}
+5 Search
+
+{% if search_log_entries -%}
+{% for step in search_log_entries -%}
+{% if step.kind == "candidate_order" -%}
+Candidate order Step{{ step.depth }}
+rank eq rule status keep rows eq_order rule_order reason
+{% for row in step.rows -%}
+{{ row.rank }} {{ row.equation_id }} {{ row.rule_name }} {{ row.status }} {{ row.rows_keep }} {{ row.rows_listed }} {{ row.eq_order }} {{ row.rule_order }} {{ row.reason }}
+{% endfor %}
+{% elif step.kind == "attempt" -%}
+Step{{ step.attempt_id }}: {{ step.equation_id }} {{ step.rule_name }}
+normalized {{ step.normalized }}
+signature {{ step.signature }}
+slots {{ step.slots }}
+state slots {{ step.state_slots }}
+
+{% if step.reject_reason -%}
+Reject reason
+{{ step.reject_reason }}
+{% else -%}
+{{ step.signature }} {{ step.state_slots }} status
+{% for row in step.rows -%}
+{{ row.id }} {{ row.tuple }} {{ row.state }} {{ row.status }}
+{% endfor -%}
+{% endif -%}
+Rows listed: {{ step.rows_listed }}
+Keep rows
+{% for line in step.keep_row_lines -%}
+{{ line }}
+{% endfor -%}
+Rows keep: {{ step.rows_keep }}
+Rows drop: {{ step.rows_drop }}
+
+Step status
+{{ step.status }}
+{% endif %}
+{% endfor %}
+{% else -%}
+no branch entered
+{% endif %}
+
+6 Query decode
+{% for line in query_decode_lines -%}
+{{ line }}
+{% endfor %}
+{% for line in completion_lines -%}
+{{ line }}
+{% endfor %}
+{% for line in query_value_lines -%}
+{{ line }}
+{% endfor -%}
+{% if query_answer_lines %}
+{% for line in query_answer_lines -%}
+{{ line }}
+{% endfor -%}
+{% endif %}
+
+I will now return the answer in \boxed{}
+\boxed{ {{- prediction -}} }
+{%- endif -%}

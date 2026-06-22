@@ -1,0 +1,46 @@
+We need to infer the transformation rule from the examples.
+I will put my final answer inside \boxed{}.
+
+Examples:
+{% for example in examples %}
+  {{ example.expression }} = {{ example.output }}
+{% endfor %}
+
+The inputs are {{ inputs | join(', ') }}
+
+The outputs are {{ example_outputs | join(', ') }}
+{{ output_token_note }}
+
+Looking at the question
+{{ query_expression }} -> {{ query_operator }}
+{% if query_operator_in_examples %}
+The question operator is found in the examples.
+{% else %}
+The question operator is not found in the examples.
+I will still include it in the global assignment.
+{% endif %}
+
+{% for section in operator_sections %}
+Looking at operator 【{{ section.operator }}】{% if section.has_examples %} [{{ section.example_summary }}]{% else %} [no example rows]{% endif %}:
+Trying the 24 canonical rules in priority order:
+{% for trial in section.rule_trials %}
+  - {{ trial.text }}
+{% endfor %}
+Compatible rules for 【{{ section.operator }}】:
+{% for candidate in section.compatible_candidates %}
+  - {{ candidate.text }}
+{% endfor %}
+
+{% endfor %}
+Valid global assignments:
+{% for assignment in global_assignments %}
+  - {{ assignment.assignment_text }} -> total priority rank = {{ assignment.total_priority_rank }}
+{% endfor %}
+
+The minimum total priority rank is {{ selected_assignment.minimum_total_priority_rank }}, so select {{ selected_assignment.assignment_text }}.
+The selected mode is {{ selected_assignment.mode_text }}.
+
+Applying to {{ query_expression }}:
+  {{ final_application.detail }}
+
+The answer in \boxed{–} is {{ '\\boxed{' ~ raw_answer ~ '}' }}

@@ -1,0 +1,14 @@
+defaults:
+  - backend: vllm
+  - data: train
+  - hydra: default
+  - log: default
+  - model: nemotron_30b
+  - numeric24_priority_profile: default
+  - prompt: submission_compatible
+  - target: standalone
+  - _self_
+  - experiment: null
+
+output_root_dir: outputs/eval
+resume: true

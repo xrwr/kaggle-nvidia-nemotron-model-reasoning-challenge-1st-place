@@ -1,0 +1,5 @@
+task: ???
+experiment: ???
+output_dir: outputs/${.task}/${.experiment}/eval
+artifact_dir: outputs/${.task}/${.experiment}
+label: ${.experiment}

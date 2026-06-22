@@ -1,0 +1,8 @@
+# @package _global_
+
+defaults:
+  - override /augmentation: text_cipher_plus_pg001
+  - _self_
+
+experiment_name: 002_text_cipher_plus_pg001
+source_split_dir: ${split_root_dir}/001_stratified

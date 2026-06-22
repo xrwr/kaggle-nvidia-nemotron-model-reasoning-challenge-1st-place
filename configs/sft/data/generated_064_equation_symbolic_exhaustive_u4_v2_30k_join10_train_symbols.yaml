@@ -1,0 +1,7 @@
+defaults:
+  - default
+  - _self_
+
+train_dir: data/generated/064_equation_symbolic_exhaustive_u4_v2_30k_join10_train_symbols/train
+eval_dir: data/generated/064_equation_symbolic_exhaustive_u4_v2_30k_join10_train_symbols/val
+subset_names: null

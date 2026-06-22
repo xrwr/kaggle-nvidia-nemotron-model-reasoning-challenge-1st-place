@@ -1,0 +1,8 @@
+defaults:
+  - default
+  - _self_
+
+train_dir: data/generated/032_bit_manipulation_match_only_family_sweep_from_031/train
+eval_dir: data/generated/032_bit_manipulation_match_only_family_sweep_from_031/val
+subset_names:
+  - bit_manipulation

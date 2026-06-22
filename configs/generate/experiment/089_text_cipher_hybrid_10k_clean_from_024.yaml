@@ -1,0 +1,26 @@
+# @package experiment
+# 目的: 024 の text cipher source から、sft/100 と同じ hybrid trace を 7680 token 以内で 10000 件だけ生成する。
+
+name: 089_text_cipher_hybrid_10k_clean_from_024
+problem_file: data/problem_generation/024_sft105_text_cipher_16k_seed47_from_021/text_cipher.jsonl
+source_split_dir: null
+template_name: text_cipher_hybrid_10k_clean_from_024_en_v1
+reasoning_mode: none
+n_jobs: 16
+incremental_record_write: true
+progress_interval_records: 100
+max_completion_tokens: 7680
+max_written_records_train: 10000
+token_overflow_mode_train: skip
+problem_type_order:
+  - text_cipher
+problem_types:
+  text_cipher:
+    _target_: nvidia_nemotron_model_reasoning_challenge.generate.easy_reasoning.ProblemTypeConfig
+    problem_type: text_cipher
+    template_path: configs/generate/templates/text_cipher/trace_reasoning_confirmed_map_branching_hybrid_en_v1.j2
+    reasoning_mode: structured
+    reasoning_builder_key: confirmed_map_branching_hybrid
+    subtype_template_paths:
+      direct_word_lookup: configs/generate/templates/text_cipher/direct_word_lookup_en_v1.j2
+      candidate_completion: configs/generate/templates/text_cipher/candidate_completion_en_v1.j2

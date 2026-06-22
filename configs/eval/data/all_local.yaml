@@ -1,0 +1,5 @@
+datasets:
+  - name: train
+    problem_file: data/nvidia-nemotron-model-reasoning-challenge/train.csv
+  - name: sample_test
+    problem_file: data/nvidia-nemotron-model-reasoning-challenge/test.csv

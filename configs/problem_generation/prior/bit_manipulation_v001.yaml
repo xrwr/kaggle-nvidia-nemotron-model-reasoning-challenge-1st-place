@@ -1,0 +1,68 @@
+version: bit_manipulation_v001
+source_record_file: outputs/problem_analysis/003_bit_manipulation_family_stats/bit_manipulation/record_stats.csv
+difficulty_weights:
+  '1': 145
+  '2': 1427
+example_count_weights_by_depth:
+  '1':
+    7: 39
+    8: 27
+    9: 44
+    10: 35
+  '2':
+    7: 342
+    8: 367
+    9: 363
+    10: 355
+parametric_family_weights_by_depth:
+  '1':
+    rol: 86
+    shr: 42
+    shl: 17
+  '2':
+    xor(not(shl), not(shr)): 205
+    or(shl, shr): 162
+    ax(not(shr), rol, not(shl)): 131
+    maj(rol, shl, shr): 107
+    and(not(shl), rol): 85
+    or(rol, shr): 72
+    xor(not(rol), not(shl)): 67
+    sel_nand_xnor(not(rol), not(shr), shl): 60
+    or(rol, shl): 52
+    and(rol, shl): 52
+    xor(not(rol), not(shr)): 51
+    ax(not(rol), not(shr), rol): 48
+    ch(not(shl), rol, shr): 47
+    and(rol, shr): 46
+    xo(not(rol), shl, shr): 40
+    xor(not(shl), shl): 34
+    and(rol, rol): 26
+    ao(rol, shr, shl): 14
+    ao(rol, rol, shr): 13
+    ao(rol, shr, shr): 13
+    or(not(shr), shr): 13
+    ao(rol, shl, shr): 12
+    ax(not(shl), not(shr), rol): 12
+    ao(rol, rol, shl): 11
+    or(not(shr), rol): 9
+    ao(not(rol), rol, shr): 9
+    xor(not(rol), shl): 5
+    and(not(rol), shr): 4
+    or(not(rol), rol): 4
+    maj(rol, rol, shr): 3
+    maj(rol, rol, shl): 2
+    and(not(shl), not(shl)): 2
+    ch(not(rol), rol, shr): 2
+    ch(not(shl), rol, rol): 2
+    and(not(rol), shl): 1
+    ao(not(rol), not(shl), shr): 1
+    and(not(rol), rol): 1
+    ao(not(rol), not(rol), shr): 1
+    ao(not(shr), not(shr), not(rol)): 1
+    sel_nand_xnor(not(rol), not(rol), shl): 1
+    ao(not(rol), shl, shr): 1
+    or(rol, rol): 1
+    ch(not(rol), shr, rol): 1
+    or(not(shl), shl): 1
+    or(not(rol), not(shl)): 1
+    ao(not, shl, shr): 1

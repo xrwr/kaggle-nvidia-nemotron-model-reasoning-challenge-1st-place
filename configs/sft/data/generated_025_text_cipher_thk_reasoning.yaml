@@ -1,0 +1,8 @@
+defaults:
+  - default
+  - _self_
+
+train_dir: data/generated/025_text_cipher_thk_reasoning_from_013/train
+eval_dir: data/generated/025_text_cipher_thk_reasoning_from_013/val
+subset_names:
+  - text_cipher

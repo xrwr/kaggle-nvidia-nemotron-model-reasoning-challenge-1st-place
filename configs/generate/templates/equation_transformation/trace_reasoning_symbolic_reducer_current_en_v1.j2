@@ -1,0 +1,88 @@
+{%- if trace_kind == "message" -%}
+{{ message }}
+{%- elif trace_kind == "unseen_default_join" -%}
+1 Query fast path
+query_op={{ query_op }}
+seen_ops={{ seen_ops }}
+query operator is unseen; use default_join
+default_join: AB op CD -> ABCD
+I will now return the answer in \boxed{}
+\boxed{ {{- prediction -}} }
+{%- elif trace_kind == "direct_join" -%}
+1 Query fast path
+query_op={{ query_op }}
+seen_ops={{ seen_ops }}
+query operator is seen; use {{ direct_join_rule }}
+{{ direct_join_rule_text }}
+I will now return the answer in \boxed{}
+\boxed{ {{- prediction -}} }
+{%- elif trace_kind == "arithmetic" -%}
+1 Query fast path
+query_op={{ query_op }}
+seen_ops={{ seen_ops }}
+{{ query_fast_path_decision }}
+
+2 Normalize
+symbol normalized
+{% for symbol in symbol_rows -%}
+{{ symbol.raw }} {{ symbol.name }}
+{% endfor %}
+id raw normalized rhs_edge rhs_mag_len
+{% for row in normalized_rows -%}
+{{ row.id }} {{ row.raw }}={{ row.rhs }} {{ row.normalized }}={{ row.normalized_rhs }} {{ row.rhs_edge }} {{ row.rhs_mag_len }}
+{% endfor -%}
+{{ query_row.id }} query {{ query_row.raw }} {{ query_row.normalized }}
+
+3 Operator scan
+op join join_swap decision
+{% for row in operator_scan_rows -%}
+{{ row.op }} {{ row.join }} {{ row.join_swap }} {{ row.decision }}
+{% endfor %}
+{% for line in rule_candidate_lines -%}
+{{ line }}
+{% endfor %}
+5 Deterministic scan
+
+check eq assignment
+{% for row in scan_rows -%}
+{{ row.check }} {{ row.equation }} {{ row.assignment }}
+{% endfor %}
+State after deterministic scan
+{{ deterministic_state }}
+
+6 Pivot selection
+pivot_unknown = full_unknown + 0.1*varying
+pivot_cost = 30*pivot_unknown + active
+{% for line in initial_pivot_lines -%}
+{{ line }}
+{% endfor %}
+7 Search
+{% for step in search_steps %}
+Step{{ step.index }}: {{ step.equation_id }} {{ step.rule_name }}
+{% for line in step.body_lines -%}
+{{ line }}
+{% endfor -%}
+{% for line in step.post_lines -%}
+{{ line }}
+{% endfor -%}
+{% endfor %}
+
+8 Query decode
+{% for line in query_decode_lines -%}
+{{ line }}
+{% endfor %}
+{% for line in completion_lines -%}
+{{ line }}
+{% endfor %}
+{% for line in query_value_lines -%}
+{{ line }}
+{% endfor -%}
+{% if query_answer_lines %}
+{% for line in query_answer_lines -%}
+{{ line }}
+{% endfor -%}
+{% endif %}
+
+I will now return the answer in \boxed{}
+\boxed{ {{- prediction -}} }
+{%- endif -%}

@@ -1,0 +1,103 @@
+# @package _global_
+# 目的: sft/106 が 0.743 epoch で止まったため、未消化 tail 19.2k を 106 checkpoint-6500 から低 LR で食い切る。
+
+defaults:
+  - override /data: generated_091_sft107_tail19k_from_087
+  - override /model: nemotron_30b_unsloth
+  - override /trainer: unsloth
+  - _self_
+
+experiment_name: 107_synthetic_tail19k_30b_bs2_lr2e_6_from_106
+
+eval:
+  enabled: true
+  model_name: nemotron_30b
+  prompt_name: raw_problem
+  backend_name: vllm
+  merge_adapter_for_vllm_eval: false
+
+model:
+  model_name_or_path: outputs/sft/106_synthetic_continuation_trace_v8_catalog_bit_140k_30b_bs2_lr1e_5_from_104/checkpoints/checkpoint-6500
+  attn_implementation: flash_attention_2
+  remote_moe_fastpath: packed_lora_shared
+  remote_moe_fastpath_validate: false
+
+trainer:
+  per_device_train_batch_size: 2
+  per_device_eval_batch_size: 2
+  gradient_accumulation_steps: 8
+  num_train_epochs: 1.0
+  max_steps: 1200
+  learning_rate: 2.0e-6
+  lr_scheduler_type: cosine
+  lr_scheduler_kwargs: null
+  warmup_ratio: 0.0
+  optim: adamw_bnb_8bit
+  max_length: 8192
+
+  logging_steps: 1
+  eval_strategy: epoch
+  load_best_model_at_end: false
+  early_stopping_patience: null
+  auto_resume_from_checkpoint: false
+
+  gradient_checkpointing: true
+  gradient_checkpointing_mode: torch
+  gradient_checkpointing_kwargs:
+    use_reentrant: false
+  torch_empty_cache_steps: 10
+  step_empty_cache_enabled: true
+  step_empty_cache_interval: 10
+  step_empty_cache_offset: 0
+
+  loss_mode: linear_ce
+  loss_chunk_size: 512
+  loss_checkpoint_chunks: true
+  token_weighting: none
+  train_on_responses_only: true
+
+  save_strategy: steps
+  save_steps: 100
+  save_total_limit: 30
+
+  step_telemetry_enabled: true
+  step_telemetry_interval: 1
+  step_telemetry_nvidia_smi: true
+
+lora:
+  r: 32
+  lora_alpha: 32
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - in_proj
+    - out_proj
+    - up_proj
+    - down_proj
+    - gate_proj
+    - lm_head
+  target_parameters:
+    - experts.up_proj
+    - experts.down_proj
+
+wandb:
+  tags:
+    - sft
+    - lora
+    - nemotron30b
+    - synthetic_mixed
+    - trace_v8
+    - catalog_bit
+    - pure_symbol_40k
+    - tail19k
+    - from_106
+    - checkpoint6500
+    - cosine_lr
+    - lr2e-6
+    - max1200
+    - bs2
+    - ga8
+    - linear_ce_lossnorm
+    - save100

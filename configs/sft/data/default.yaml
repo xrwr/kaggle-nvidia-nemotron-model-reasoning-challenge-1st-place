@@ -1,0 +1,9 @@
+_target_: nvidia_nemotron_model_reasoning_challenge.sft.SftDataConfig
+train_file: null
+eval_file: null
+train_dir: data/generated/003_structured_reasoning/train
+eval_dir: data/generated/003_structured_reasoning/val
+source_dir: null
+subset_names: null
+validation_size: null
+shuffle_seed: 42

@@ -1,0 +1,8 @@
+defaults:
+  - default
+  - _self_
+
+train_dir: data/generated/006_text_cipher_word_by_word_reasoning_from_001/train
+eval_dir: data/generated/006_text_cipher_word_by_word_reasoning_from_001/val
+subset_names:
+  - text_cipher

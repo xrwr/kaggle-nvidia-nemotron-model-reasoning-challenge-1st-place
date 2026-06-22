@@ -1,0 +1,10 @@
+# @package hydra
+
+run:
+  dir: outputs/split/${oc.select:experiment_name,_missing_experiment}
+sweep:
+  dir: outputs/split/${oc.select:experiment_name,_missing_experiment}
+  subdir: multirun/${hydra.job.num}
+output_subdir: hydra
+job:
+  chdir: false
